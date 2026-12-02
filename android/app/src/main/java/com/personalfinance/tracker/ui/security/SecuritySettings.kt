@@ -3,6 +3,9 @@ package com.personalfinance.tracker.ui.security
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
 import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
 import com.personalfinance.tracker.ui.theme.FinanceButton as Button
@@ -55,9 +58,26 @@ fun SecuritySettings() {
         }
     }
 
+    val screenshotsProtected by activity.screenshotProtection.enabled.collectAsState()
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("screenshot_protection")
+                    .toggleable(screenshotsProtected, role = Role.Switch, onValueChange = activity.screenshotProtection::setEnabled),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(R.string.security_screenshots), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Switch(screenshotsProtected, onCheckedChange = null)
+            }
+            Text(stringResource(if (screenshotsProtected) R.string.security_screenshots_on else R.string.security_screenshots_off),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+
     Card(Modifier.fillMaxWidth().testTag("security_settings")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.security_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.security_code), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(if (state.enabled) R.string.security_enabled_description else R.string.security_disabled_description))
             if (!deviceSecure) Text(stringResource(R.string.security_need_screen_lock), color = MaterialTheme.colorScheme.error)
             if (state.enabled) CodeField(currentCode, { currentCode = it; status = null }, R.string.security_current_code, "current_code", !busy)
@@ -67,7 +87,8 @@ fun SecuritySettings() {
             if (biometricAvailable || state.biometrics) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.security_biometrics), Modifier.weight(1f))
-                    Switch(useBiometrics, { useBiometrics = it }, enabled = !busy && (biometricAvailable || useBiometrics))
+                    Switch(useBiometrics, { useBiometrics = it }, modifier = Modifier.testTag("biometric_protection"),
+                        enabled = !busy && (biometricAvailable || useBiometrics))
                     // Sensor availability controls prompting, never the persisted choice.
                 }
             } else Text(stringResource(R.string.security_biometrics_unavailable), style = MaterialTheme.typography.bodySmall)

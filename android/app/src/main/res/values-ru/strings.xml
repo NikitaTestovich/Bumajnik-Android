@@ -29,7 +29,7 @@
     <string name="navigation_home">Главная</string>
     <string name="navigation_operations">Операции</string>
     <string name="navigation_reports">Отчёты</string>
-    <string name="navigation_more">Ещё</string>
+    <string name="navigation_more">Настройки</string>
     <string name="welcome_placeholder">Добро пожаловать</string>
     <string name="home_placeholder">Главная</string>
     <string name="operations_placeholder">Операции</string>
@@ -217,7 +217,7 @@
     <string name="security_biometrics_unavailable">Биометрия недоступна. Если телефон её поддерживает, настройте её в параметрах телефона; пока можно использовать код приложения.</string>
     <string name="security_forgot">Забыли код приложения?</string>
     <string name="security_need_screen_lock">Сначала задайте PIN, пароль или графический ключ в настройках телефона. Он нужен для восстановления доступа, если вы забудете код приложения.</string>
-    <string name="security_enabled_description">Защита включена. Приложение блокируется при запуске, через 30 секунд в фоне и при блокировке телефона. Содержимое скрыто на снимках экрана.</string>
+    <string name="security_enabled_description">Защита включена. Приложение блокируется при запуске, через 30 секунд в фоне и при блокировке телефона.</string>
     <string name="security_disabled_description">Можно включить код приложения и вход по биометрии. Защита телефона позволит сбросить забытый код без удаления записей.</string>
     <string name="security_enable">Включить защиту</string>
     <string name="security_save">Сохранить настройки защиты</string>
@@ -281,4 +281,14 @@
     <string name="operation_filter_category">Категория</string>
     <string name="chart_category_expanded">Развёрнуто</string>
     <string name="chart_category_collapsed">Свёрнуто</string>
+    <string name="currency_byn_name">Белорусский рубль</string>
+    <string name="currency_rub_name">Российский рубль</string>
+    <string name="currency_usd_name">Доллар США</string>
+    <string name="currency_eur_name">Евро</string>
+    <string name="profile_currency_hint">Используется для итогов. Операции сохраняют исходные суммы и валюты.</string>
+    <string name="profile_theme_immediate">Тема применяется сразу.</string>
+    <string name="profile_currency_option">%1$s · %2$s</string>
+    <string name="security_screenshots">Защита от скриншотов</string>
+    <string name="security_screenshots_on">Android блокирует снимки и запись экрана в приложении. Настройка не зависит от кода и биометрии.</string>
+    <string name="security_screenshots_off">Снимки и запись экрана разрешены. На них могут быть видны суммы и операции.</string>
 </resources>

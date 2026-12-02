@@ -35,7 +35,7 @@ Updates checks public GitHub releases and shows available release notes. When a 
 
 ## Version 1.17: appearance, goals and everyday controls
 
-Open **More → Themes** and select Financial journal (2, default), Electric graphite (6), Color mosaic (8), Night analytics (9), Amber sunset, Forest after rain, or Urban coral. The choice applies immediately throughout the app, including protection, and survives restart and compatible updates. Unknown or retired choices use the available default. The expense doughnut is available in all seven themes. Theme settings are local and excluded from CSV backups.
+Open **Settings → Profile → Themes** and select Financial journal (2, default), Electric graphite (6), Color mosaic (8), Night analytics (9), Amber sunset, Forest after rain, or Urban coral. The choice applies immediately throughout the app, including protection, and survives restart and compatible updates. Unknown or retired choices use the available default. The expense doughnut is available in all seven themes. Theme settings are local and excluded from CSV backups.
 
 The goal screen shows four segments and 0/25/50/75/100% milestones, actual savings, target, remaining amount and the amount to the next milestone. Partial segments follow actual progress. Over-target savings remain visible; remaining amounts stop at zero. Factual same-currency progress remains available when forecast rates are missing. Forecasts still use completed months; no historical increases or dates are invented. After changing the main currency, the app automatically converts and saves the target and saved amount when all required rates match the forecast period and new currency. Missing rates are requested; the original goal remains until they are supplied. If conversion cannot be calculated (for example, no completed forecast period exists or the converted amount is invalid), re-enter both amounts in the new currency and save the goal.
 
@@ -57,7 +57,7 @@ Export a personal CSV backup before an update as an extra precaution. It covers 
 
 1. Enter **Your name**, choose a **Main currency** (USD, EUR, RUB, or BYN), and tap **Continue**. A name is required.
 2. The initial language follows the device: Russian or English, with English as the fallback for other languages.
-3. Use the four bottom tabs: **Home**, **Operations**, **Reports**, and **More**. **More** contains profile settings and buttons for the family report, goal, backup and categories. Scroll to see lower controls.
+3. Use the four bottom tabs: **Home**, **Operations**, **Reports**, and **Settings**. **Settings** opens the profile, expense categories, app protection, backups, family report, savings goal and updates. Scroll to see lower controls.
 
 **Home** shows the current calendar month's income, expenses, and balance (income minus expenses), quick entry buttons, saved goal progress, and the latest transaction. Tap **Customize home** to show or hide blocks and change their order. Drag a block by its handle, use the accessible up/down buttons, or reset to defaults. The settings button remains visible when every block is hidden. **Monthly expenses** is visible by default and shows a category doughnut in all seven themes, with category cards in every theme. You can hide it in **Customize home**. Saved visibility and order are retained, including a previously hidden widget; the widget is shown for new installations, missing entries and **Restore defaults**. Tap a category card (or a doughnut segment where shown) to focus on one category; tap it again to restore the total. **All operations** opens the personal transaction list. Open **Savings goal planner** for the forecast.
 
@@ -68,7 +68,7 @@ Changing only a standard category icon preserves its translated names when you s
 1. On **Home**, tap **Add income** or **Add expense**. Alternatively, in **Operations**, select **Expenses** or **Income**, then **Add transaction**.
 2. Enter **Date** as `DD-MM-YYYY`, for example `21-10-2026`. Tap the calendar icon to pick a date, or type it manually. Enter a positive **Amount** with at most two decimal places; a decimal point or comma works.
 3. The entry currency comes from the profile and cannot be changed in this form. Change **Main currency** in the profile to use another currency for new entries. Existing entries keep their original currencies and amounts, including when you edit an entry after changing the profile currency.
-4. For an expense, select an **Expense category** from the full-width list. If a category is missing, add it in **More → Expense categories**. Income has no category; you may add an optional **Comment** of up to 150 Unicode characters (for example, salary or dividends). Tap **Save**; **Cancel** leaves the form without saving.
+4. For an expense, select an **Expense category** from the full-width list. If a category is missing, add it in **Settings → Expense categories**. Income has no category; you may add an optional **Comment** of up to 150 Unicode characters (for example, salary or dividends). Tap **Save**; **Cancel** leaves the form without saving.
 
 In **Operations**, the list contains all saved personal entries of the selected type, newest transaction dates first and newest creation first within a date. Editing an old entry does not move it above a newer entry on the same date. The full-width add button stays below the list instead of covering it. **Total this month** covers only the current month. Each row shows its original amount and currency code; income comments also appear on the row and the Home latest-entry card.
 
@@ -76,7 +76,7 @@ Tap a row or **Edit** to change it, then **Save**. Editing retains its record id
 
 ## Profile and expense categories
 
-In **More → Profile**, edit **Your name**, select **Русский** or **English** under **App language**, choose **Main currency**, and tap **Save changes**. The interface may reload after changing language.
+In **Settings → Profile**, edit **Your name**, select **Русский** or **English** under **App language**, choose **Main currency**, and tap **Save changes**. The interface may reload after changing language.
 
 The initial categories are Groceries, Housing and utilities, Transport, Communications, Healthcare, Education, Clothing, Cafes and restaurants, Entertainment, Household goods, and Other. Under **Expense categories**, add your own, or edit the name and one of 30 built-in icons on any standard or custom category. Names must be unique among active categories. A renamed category displays your chosen name in both languages, including on older personal expenses and reports. **Delete** archives a category after confirmation: existing expenses retain it, while new expenses cannot select it. If no active category remains, create one before saving another expense.
 
@@ -101,7 +101,7 @@ The CSV contains personal entries in that period, original amounts and currencie
 
 There is no shared account or live family sync. Each person exports a personal report CSV and sends the file themselves. A later edit or deletion on their phone does not update your imported copy.
 
-1. Open **More → Family report**, then **Import family CSV**.
+1. Open **Settings → Family report**, then **Import family CSV**.
 2. Choose the received CSV in Android's file picker. The app validates the complete file and displays its members, currencies, and record count. A malformed file or unsupported value is rejected before records are saved.
 3. If currencies differ from your main currency, enter the requested rates and tap **Save rates** to finish the import. If all currencies already match, a valid file imports immediately. There is no separate confirmation button. Canceling the rate dialog leaves that import unfinished; select the file again to retry.
 4. Read **Added** and **Skipped duplicates**. Existing imported `record_id` values and repeated IDs within the file are skipped. Importing a revised row with the same ID does not update the saved row.
@@ -115,7 +115,7 @@ Imported entries remain saved locally for later family reports, separately from 
 
 ## One savings goal
 
-1. Open **More → Savings goal planner** (also available on Home).
+1. Open **Settings → Savings goal planner** (also available on Home).
 2. Enter a positive **Target** and a nonnegative **Already saved** amount in the displayed currency, with at most two decimal places. Enter `0` if nothing is saved yet, then tap **Save goal**. Saving again updates the single active goal.
 3. Supply any requested rates to view **Progress and forecast**. Update **Already saved** yourself as your savings change; transactions do not automatically add to this field.
 
@@ -129,7 +129,7 @@ After changing the main currency, the app automatically converts and saves the t
 
 ## App protection
 
-Open **More → App protection**. Protection is optional and starts disabled for a new or unprotected installation. An update preserves the existing protection setting. First configure a PIN, password or pattern in your phone settings so you can recover access if you forget the app code.
+Open **Settings → App protection**. Protection is optional and starts disabled for a new or unprotected installation. An update preserves the existing protection setting. First configure a PIN, password or pattern in your phone settings so you can recover access if you forget the app code.
 
 1. Enter and repeat a code of **4–10 characters**. Letters, digits and symbols are allowed; case and spaces matter.
 2. Optionally enable **Biometric unlock** if your phone has an available, enrolled fingerprint or face method. Android performs biometric authentication; the app does not receive biometric data.
@@ -140,11 +140,11 @@ To change the code or biometric setting, enter the current code and save the pro
 
 If you forget the code, tap **Forgot app code?** and confirm the phone PIN, password or pattern in Android's dialog. This removes the application code and biometric setting while keeping all financial records. Set up protection again in your profile. Canceling the system dialog keeps protection enabled.
 
-When protection is enabled, screenshots and recent-app previews hide app content. This feature controls access to the app; it does not encrypt exported CSV files or add database encryption. Code verification data is protected in private app storage and excluded from CSV exports.
+Screenshot protection is on by default. Change it in **Settings → App protection → Screenshot protection**. The switch takes effect immediately and is independent of the app code or biometrics. It is local to this phone and is excluded from financial backups. Access protection does not encrypt exported CSV files or the database. Code verification data is protected in private app storage and excluded from CSV exports.
 
 ## Personal backup and restore
 
-Open **More → Backups** for full and personal CSV backup actions.
+Open **Settings → Backups** for full and personal CSV backup actions.
 
 To create a full backup, choose **Export full backup**, enter and confirm a separate password, then select where to save the file. To restore it, choose **Restore full backup**, select the file and enter its password. Review the confirmation: restoring replaces current financial data and settings. The app code and biometric settings stay on the device. Older unencrypted backups can be restored after a warning.
 

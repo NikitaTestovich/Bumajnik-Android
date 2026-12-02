@@ -4,6 +4,8 @@
 
 Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. Balance cards use each theme’s accent. Vector icons identify navigation, add actions, search, filters, calendars and category disclosure.
 
+- Added a Settings tab with a separate Profile, an anchored currency picker and screenshot protection enabled by default.
+
 ## 1.24 — released
 
 - Align date and amount in personal report expense details, with comments and separators.

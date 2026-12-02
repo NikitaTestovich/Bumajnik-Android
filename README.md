@@ -4,6 +4,8 @@
 
 Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. Each of the seven existing themes supplies the accent for balance cards and the colours for charts. Vector icons identify navigation, filters and frequent actions alongside their text labels. See [verification](docs/testing-1.25.md).
 
+Settings has a dedicated Profile and groups categories, app protection and backups. Screenshot protection is on by default and can be changed independently of the app code.
+
 ## Version 1.24 — released
 
 Version 1.24 refreshes report details, adapts income and expense charts and updates the Forest after rain palette. See [verification and limitations](docs/testing-1.24.md) and the [published release](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.24).
@@ -83,7 +85,7 @@ No real financial data, local SDK paths, signing keys, APKs, or backup files bel
 
 1. Open [the latest release](https://github.com/NikitaTestovich/Bumajnik-Android/releases/latest) on your phone and download the APK asset named `finance-tracker-vc<versionCode>.apk`.
 2. Open the APK, allow installation from that source if Android asks, and confirm installation.
-3. For future releases, open **More → Updates → Check for updates**. If a newer compatible release exists, tap **Update** and confirm in Android.
+3. For future releases, open **Settings → Updates → Check for updates**. If a newer compatible release exists, tap **Update** and confirm in Android.
 
 Internet is needed for checking and downloading updates, not for everyday tracking. Do not uninstall a release-signed installation to update it: compatible updates retain its data. Older debug/test builds have a different signature and require backup-and-restore migration. Personal CSV preserves personal operations, not family imports or settings; verify restoration before removing an old installation.
 

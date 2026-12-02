@@ -42,7 +42,8 @@ class ThemeRecreationTest {
   fun openProfile() {
    val more = app.getString(R.string.navigation_more)
    ui.waitUntil(10000) { ui.onAllNodesWithText(more).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty() }
-   ui.onNodeWithText(more).performClick()
+   ui.onNode(hasText(more) and hasClickAction()).performClick()
+   ui.onNodeWithTag("open_PROFILE").performClick()
   }
   openProfile()
   ui.onNodeWithTag("open_THEMES").performScrollTo().performClick()

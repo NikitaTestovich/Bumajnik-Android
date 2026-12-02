@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     val appLock: AppLockController get() = (application as FinanceApplication).appLock
+    val screenshotProtection get() = (application as FinanceApplication).screenshotProtection
     private val handler = Handler(Looper.getMainLooper())
     private val lockAfterTimeout = Runnable { if (!appLock.state.value.locked) appLock.lockNow() }
     private var recoveryGeneration: Long? = null
@@ -56,6 +57,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyScreenshotProtection(screenshotProtection.enabled.value)
+        lifecycleScope.launch { screenshotProtection.enabled.collect(::applyScreenshotProtection) }
         if (savedInstanceState?.getString("authSession") == appLock.instanceId) {
             recoveryGeneration = savedInstanceState.getLong("recoveryGeneration", -1).takeIf { it == appLock.generation }
         }
@@ -67,8 +70,6 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.registerReceiver(this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
         lifecycleScope.launch {
             appLock.state.collect { state ->
-                if (state.enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 if (state.locked) {
                     appLock.biometricEntry.beginSession(appLock.generation, state.biometrics, canUseBiometrics())
                     maybeStartPendingPrompt()
@@ -83,6 +84,11 @@ class MainActivity : AppCompatActivity() {
                 else AppNavigation()
             }
         }
+    }
+
+    private fun applyScreenshotProtection(enabled: Boolean) {
+        if (enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     fun isDeviceSecure(): Boolean = getSystemService(KeyguardManager::class.java).isDeviceSecure

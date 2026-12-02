@@ -29,7 +29,7 @@
     <string name="navigation_home">Home</string>
     <string name="navigation_operations">Operations</string>
     <string name="navigation_reports">Reports</string>
-    <string name="navigation_more">More</string>
+    <string name="navigation_more">Settings</string>
     <string name="welcome_placeholder">Welcome</string>
     <string name="home_placeholder">Home</string>
     <string name="operations_placeholder">Operations</string>
@@ -217,7 +217,7 @@
     <string name="security_biometrics_unavailable">Biometrics are unavailable. Set them up in your phone settings if supported; you can use the app code.</string>
     <string name="security_forgot">Forgot app code?</string>
     <string name="security_need_screen_lock">Set a PIN, password or pattern in your phone settings first. It is required to recover a forgotten app code.</string>
-    <string name="security_enabled_description">Protection is on. The app locks on launch, after 30 seconds in the background, or when you lock the phone. Screenshots are hidden.</string>
+    <string name="security_enabled_description">Protection is on. The app locks on launch, after 30 seconds in the background, or when you lock the phone.</string>
     <string name="security_disabled_description">Add an optional app code and biometric unlock. Your phone screen lock can reset a forgotten code without deleting your records.</string>
     <string name="security_enable">Enable protection</string>
     <string name="security_save">Save protection settings</string>
@@ -281,4 +281,14 @@
     <string name="operation_filter_category">Category</string>
     <string name="chart_category_expanded">Expanded</string>
     <string name="chart_category_collapsed">Collapsed</string>
+    <string name="currency_byn_name">Belarusian ruble</string>
+    <string name="currency_rub_name">Russian ruble</string>
+    <string name="currency_usd_name">US dollar</string>
+    <string name="currency_eur_name">Euro</string>
+    <string name="profile_currency_hint">Used for totals. Transactions retain their original amounts and currencies.</string>
+    <string name="profile_theme_immediate">Theme changes apply immediately.</string>
+    <string name="profile_currency_option">%1$s · %2$s</string>
+    <string name="security_screenshots">Screenshot protection</string>
+    <string name="security_screenshots_on">Android blocks screenshots and screen recording of this app. This setting is independent of the app code and biometrics.</string>
+    <string name="security_screenshots_off">Screenshots and screen recording are allowed. Amounts and transactions may be visible.</string>
 </resources>

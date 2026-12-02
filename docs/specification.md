@@ -30,7 +30,7 @@ VersionName 1.21 / versionCode 6; unchanged package, storage and app behavior fr
 - Personal income and expense comments are optional and limited to 150 Unicode code points; eight-column CSV export includes both. Seven-column legacy and eight-column CSV imports remain supported.
 - Operations search covers comments, amounts and displayed dates for the selected transaction type; expense search additionally filters by category. The add-operation control stays below the scrollable history.
 - Personal and family expense categories expand to show contributing dated transactions and comments; family details identify the owner and show conversion where applicable. Totals and details use the same report period and conversion rules.
-- More retains profile editing and opens themes, protection, backups, categories and updates as separate screens. Existing category icons remain visible. The expense doughnut is available in every active theme and adjacent segments receive distinguishable colors where possible.
+- Version 1.20 exposed profile editing and separate pages from More. Version 1.25 uses a labelled Settings tab, with themes and the anchored currency picker in Profile. Screenshot protection is on by default and independent of the app code. Existing category icons remain visible. The expense doughnut is available in every active theme and adjacent segments receive distinguishable colors where possible.
 - In the 1.20 baseline, a personal CSV backup restores transactions by identifier without duplicates; it excludes profile, settings, goals, rates and family imports. The separate full backup in that baseline is unencrypted, includes those data and excludes app-lock secrets; full restoration replaces current data after confirmation. See the 1.23 release note above for the encrypted format.
 - Updates check the configured public GitHub release endpoint, display release notes and require a newer versionCode. Before Android's installer opens, the APK must match the expected SHA-256, package and signing certificate. Installation requires the user's confirmation. Actual GitHub end-to-end verification remains outstanding.
 
@@ -41,7 +41,7 @@ VersionName 1.21 / versionCode 6; unchanged package, storage and app behavior fr
 ## Profile and navigation
 
 - On first launch, require a name and a main currency: USD, EUR, RUB, or BYN. Choose Russian or English from the device language, falling back to English; allow later changes in Profile.
-- Show Home, Operations, Reports, and More in bottom navigation. More leads to Profile, family reports, savings goal, categories, backups, and optional protection.
+- Show Home, Operations, Reports, and Settings in bottom navigation. Settings opens Profile, Expense categories, App protection, Backups, Family report, Savings goal planner and Updates, in that order.
 - Store data locally without an account or automatic family synchronization.
 
 ## Transactions and personal reporting

@@ -63,8 +63,8 @@ class BiometricSettingsRegressionTest {
     }
     @Test fun userCanExplicitlyDisableUnavailableBiometrics() {
         openSettings(true)
-        ui.onNode(isToggleable()).assertIsOn().assertIsEnabled().performScrollTo().performClick()
-        ui.onNode(isToggleable()).assertIsOff()
+        ui.onNodeWithTag("biometric_protection").assertIsOn().assertIsEnabled().performScrollTo().performClick()
+        ui.onNodeWithTag("biometric_protection").assertIsOff()
         saveAndReload(false)
     }
 }
