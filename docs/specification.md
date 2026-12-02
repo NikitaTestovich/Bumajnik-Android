@@ -1,6 +1,6 @@
 # Finance Tracker — current product specification
 
-## Version 1.25 — in development
+## Version 1.25 — released December 2, 2026
 
 Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. The seven existing themes supply the balance-card accents, icon tints and chart palettes. Labels, signed balances and category percentages convey meaning alongside colour. See the [detailed design](specs/version-1.25.md).
 

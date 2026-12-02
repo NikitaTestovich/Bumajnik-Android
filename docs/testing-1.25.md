@@ -1,11 +1,11 @@
 # Version 1.25 verification
 
-Status: candidate in development. The signed 1.24 → 1.25 update passed on the test phone. Complete Android verification remains pending.
+Status: published December 2, 2026. The final signed APK passed a direct 1.24 → 1.25 upgrade on the emulator and an in-place update from the earlier 1.25 candidate on the test phone. The owner also confirmed a successful 1.25 update on their primary phone.
 
 - Debug APK and instrumentation APK built with Java 21 and Android SDK 37.
 - JVM suite: 184 passed, zero failures or skips. This includes ring handling for fractional, zero, out-of-range and non-finite shares.
 - Android Lint completed successfully. The report lists 21 warnings and one hint, with zero errors.
-- Added a Compose regression test for category disclosure state and details with the new ring present. The isolated instrumentation bundle compiled. MIUI rejected both isolated package installation attempts with INSTALL_FAILED_USER_RESTRICTED. Device tests are pending.
+- Added a Compose regression test for category disclosure state and details with the new ring present. The isolated instrumentation bundle compiled. MIUI rejected both isolated package installation attempts with INSTALL_FAILED_USER_RESTRICTED. This was an early candidate limitation. Subsequent emulator and physical-device results are recorded below.
 - Before release: check Home, Operations, personal and family reports across the existing themes with demo data and enlarged text. Record skipped tests and device limitations and complete the available suite.
 
 - 2026-12-02: the owner-signed 1.25 APK (version code 10, SHA-256 267DFEDE1D9E303C76DC056AC07A9E61BB6979422AD17359E774C4A965EB04D7) matched the installed 1.24 certificate. In-place installation succeeded on the Xiaomi test phone. Home opened and retained the previous demo balance of +4533.40 BYN. The APK in the root 1.25 ZIP matched the installed build.
@@ -30,3 +30,10 @@ Status: candidate in development. The signed 1.24 → 1.25 update passed on the 
 
 - Latest full Android run on the Pixel 7 emulator: 161 scenarios discovered, 139 passed, 22 skipped by test assumptions and zero failures. The skipped scenarios need real PIN or fingerprint setup, restart phases, or historical and cross-signer build fixtures. The focused Settings coverage passed in both the targeted run and the full run.
 - Manual Android check at 160% font scale: all four bottom tab labels were visible and vertically centered, and the anchored currency picker opened successfully. The emulator's original font scale was restored.
+
+## Published release
+
+- [GitHub release v1.25](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.25) is marked Latest. GitHub lists the same SHA-256 for finance-tracker-vc10.apk as the verified local release APK.
+- [GitHub Actions](https://github.com/NikitaTestovich/Bumajnik-Android/actions/runs/46961238648) passed all three jobs for [PR #8](https://github.com/NikitaTestovich/Bumajnik-Android/pull/8), merged as bc8e8d7.
+- The APK matching the published v1.24 checksum was seeded with 34 fictional transactions on the Pixel 7 emulator. The final signed v1.25 APK installed in place. Monthly +3108.80 BYN and all-time +8389.25 BYN balances remained. Settings opened, and screenshot protection defaulted to on.
+- The owner reported that the update worked on their primary phone. The update path on that phone was not independently observed.
