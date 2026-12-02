@@ -10,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import com.personalfinance.tracker.ui.common.FinanceIcon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,13 +69,14 @@ private const val TransactionFormRoute = "transaction_form/{type}?transactionId=
 private data class MainDestination(
     val route: String,
     val labelRes: Int,
+    val iconRes: Int,
 )
 
 private val mainDestinations = listOf(
-    MainDestination(HomeRoute, R.string.navigation_home),
-    MainDestination(OperationsRoute, R.string.navigation_operations),
-    MainDestination(ReportsRoute, R.string.navigation_reports),
-    MainDestination(MoreRoute, R.string.navigation_more),
+    MainDestination(HomeRoute, R.string.navigation_home, R.drawable.ic_finance_home),
+    MainDestination(OperationsRoute, R.string.navigation_operations, R.drawable.ic_finance_operations),
+    MainDestination(ReportsRoute, R.string.navigation_reports, R.drawable.ic_finance_report),
+    MainDestination(MoreRoute, R.string.navigation_more, R.drawable.ic_finance_more),
 )
 
 @Composable
@@ -219,7 +221,7 @@ fun AppNavigation() {
                                         restoreState = true
                                     }
                                 },
-                                icon = {},
+                                icon = { FinanceIcon(destination.iconRes) },
                                 label = { Text(stringResource(destination.labelRes)) },
                             )
                         }

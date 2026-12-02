@@ -15,6 +15,8 @@ import androidx.compose.material3.AlertDialog
 import com.personalfinance.tracker.ui.theme.FinanceCard as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import com.personalfinance.tracker.ui.theme.LocalAppTheme
+import com.personalfinance.tracker.ui.theme.balanceAccentColors
 import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -190,9 +192,12 @@ fun FamilyScreen(onBack: () -> Unit) {
                     Text(stringResource(R.string.exchange_rate_open))
                 }
             } else if (report != null) {
+                val accent = balanceAccentColors(LocalAppTheme.current)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    border = null,
+                    colors = CardDefaults.cardColors(containerColor = accent.background, contentColor = accent.foreground),
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.family_totals), style = MaterialTheme.typography.titleLarge)
@@ -201,18 +206,14 @@ fun FamilyScreen(onBack: () -> Unit) {
                         Text(
                             "${if (balance > 0) "+" else if (balance < 0) "−" else ""}${BigDecimal.valueOf(balance, 2).abs().setScale(2).toPlainString()} $baseCurrency",
                             style = MaterialTheme.typography.displaySmall,
-                            color = when {
-                                balance > 0 -> financeColors.income
-                                balance < 0 -> financeColors.expense
-                                else -> MaterialTheme.colorScheme.onSurface
-                            },
+                            color = accent.amount(balance),
                         )
                         Text(stringResource(R.string.home_income), style = MaterialTheme.typography.labelLarge)
                         Text("${amount(report.incomeMinorUnits)} $baseCurrency",
-                            style = MaterialTheme.typography.headlineSmall, color = financeColors.income)
+                            style = MaterialTheme.typography.headlineSmall, color = accent.positive)
                         Text(stringResource(R.string.home_expenses), style = MaterialTheme.typography.labelLarge)
                         Text("${amount(report.expensesMinorUnits)} $baseCurrency",
-                            style = MaterialTheme.typography.headlineSmall, color = financeColors.expense)
+                            style = MaterialTheme.typography.headlineSmall, color = accent.negative)
                     }
                 }
                 Text(stringResource(R.string.family_by_owner), style = MaterialTheme.typography.titleLarge)

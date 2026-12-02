@@ -15,6 +15,8 @@ import androidx.compose.foundation.verticalScroll
 import com.personalfinance.tracker.ui.theme.FinanceButton as Button
 import com.personalfinance.tracker.ui.theme.FinanceCard as Card
 import androidx.compose.material3.MaterialTheme
+import com.personalfinance.tracker.ui.theme.LocalAppTheme
+import com.personalfinance.tracker.ui.theme.balanceAccentColors
 import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -217,14 +219,25 @@ fun ReportsScreen() {
                 val summary = current.summary
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.reports_comparison), style = MaterialTheme.typography.titleLarge)
-                        Text(stringResource(R.string.reports_current_balance), style = MaterialTheme.typography.titleMedium)
-                        Text(formatSignedAmount(summary.balance.minorUnits, baseCurrency), style = MaterialTheme.typography.headlineSmall)
-                        current.previousSummary?.let { previous ->
-                            Text(stringResource(R.string.reports_delta_balance,
-                                formatDeltaAmount(summary.balance.minorUnits, previous.balance.minorUnits, baseCurrency),
-                                changePercent(summary.balance.minorUnits, previous.balance.minorUnits, context.getString(R.string.reports_new_value))))
+                        val accent = balanceAccentColors(LocalAppTheme.current)
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            color = accent.background,
+                            contentColor = accent.foreground,
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(stringResource(R.string.reports_current_balance), style = MaterialTheme.typography.titleMedium)
+                                Text(formatSignedAmount(summary.balance.minorUnits, baseCurrency),
+                                    style = MaterialTheme.typography.headlineMedium, color = accent.amount(summary.balance.minorUnits))
+                                current.previousSummary?.let { previous ->
+                                    Text(stringResource(R.string.reports_delta_balance,
+                                        formatDeltaAmount(summary.balance.minorUnits, previous.balance.minorUnits, baseCurrency),
+                                        changePercent(summary.balance.minorUnits, previous.balance.minorUnits, context.getString(R.string.reports_new_value))))
+                                }
+                            }
                         }
+                        Text(stringResource(R.string.reports_comparison), style = MaterialTheme.typography.titleLarge)
                         if (current.firstTransactionDate != null) {
                             FinanceCharts.GroupedColumnChart(
                                 groups = listOf(

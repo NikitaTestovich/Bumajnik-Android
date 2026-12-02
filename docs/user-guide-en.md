@@ -2,7 +2,7 @@
 
 ## Version 1.25 — in development
 
-Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. The existing themes supply the colours. In Reports or Family, tap a row with a chevron to show or hide its individual expenses.
+Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. Balance cards use the active theme’s accent. Look for labelled navigation icons, plus and minus on Home, a magnifier to open search, a funnel for the category filter and a calendar to choose dates. In Reports or Family, tap a row with a chevron to show or hide its individual expenses.
 
 ## Version 1.24 — released
 

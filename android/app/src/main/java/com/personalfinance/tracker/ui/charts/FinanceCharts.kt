@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.personalfinance.tracker.R
+import com.personalfinance.tracker.ui.common.FinanceIcon
 import java.math.BigDecimal
 import java.text.NumberFormat
 
@@ -134,11 +135,16 @@ object FinanceCharts {
                         },
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         com.personalfinance.tracker.ui.categories.CategoryIcon(item.iconKey)
                         Text(item.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         Text(amount, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                        if (onCategoryClick != null) Text(if (expanded) "⌃" else "⌄")
+                        if (onCategoryClick != null) {
+                            FinanceIcon(
+                                if (expanded) R.drawable.ic_finance_collapse else R.drawable.ic_finance_expand,
+                                Modifier.size(20.dp),
+                            )
+                        }
                     }
                     LinearProgressIndicator(
                         progress = { categorySweepAngle(item.share) / 360f },

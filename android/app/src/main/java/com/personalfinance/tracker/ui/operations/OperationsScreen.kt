@@ -4,6 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import com.personalfinance.tracker.ui.categories.CategoryIcon
+import com.personalfinance.tracker.ui.common.FinanceIcon
+import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
@@ -112,7 +117,10 @@ fun OperationsScreen(
                     onClick = { onAdd(selectedType) },
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp).testTag("operation_add_button"),
                 ) {
-                    Text("＋  ${stringResource(R.string.operation_add)}", style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FinanceIcon(R.drawable.ic_finance_add)
+                        Text(stringResource(R.string.operation_add), style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             },
         ) { padding ->
@@ -144,8 +152,20 @@ fun OperationsScreen(
                         }
                     }
                 }
-                TextButton(onClick = { searchOpen = !searchOpen; if (!searchOpen) { search = ""; categoryFilter = null } }, modifier = Modifier.testTag("operation_search_toggle")) {
-                    Text(stringResource(if (searchOpen) R.string.operation_search_close else R.string.operation_search_open))
+                OutlinedButton(
+                    onClick = {
+                        searchOpen = !searchOpen
+                        if (!searchOpen) {
+                            search = ""
+                            categoryFilter = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("operation_search_toggle"),
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FinanceIcon(if (searchOpen) R.drawable.ic_finance_close else R.drawable.ic_finance_search)
+                        Text(stringResource(if (searchOpen) R.string.operation_search_close else R.string.operation_search_open))
+                    }
                 }
                 if (searchOpen) {
                 OutlinedTextField(
@@ -155,13 +175,20 @@ fun OperationsScreen(
                 if (selectedType == TransactionType.EXPENSE) {
                     Column {
                         Text(stringResource(R.string.operation_filter_category), style = MaterialTheme.typography.labelLarge)
-                        com.personalfinance.tracker.ui.theme.FinanceOutlinedButton(
+                        OutlinedButton(
                             onClick = { categoryMenu = true },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
-                            Text(categories.firstOrNull { it.id == categoryFilter }?.let {
-                                if (languageTag == "ru") it.nameRu ?: it.nameEn.orEmpty() else it.nameEn ?: it.nameRu.orEmpty()
-                            } ?: stringResource(R.string.operation_all_categories))
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FinanceIcon(R.drawable.ic_finance_filter, Modifier.size(20.dp))
+                                Text(
+                                    text = categories.firstOrNull { it.id == categoryFilter }?.let {
+                                        if (languageTag == "ru") it.nameRu ?: it.nameEn.orEmpty() else it.nameEn ?: it.nameRu.orEmpty()
+                                    } ?: stringResource(R.string.operation_all_categories),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                FinanceIcon(if (categoryMenu) R.drawable.ic_finance_collapse else R.drawable.ic_finance_expand, Modifier.size(20.dp))
+                            }
                         }
                         DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.operation_all_categories)) }, onClick = { categoryFilter = null; categoryMenu = false })
@@ -200,10 +227,11 @@ fun OperationsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(filtered, key = { it.id }) { transaction ->
+                            val category = categories.firstOrNull { it.id == transaction.categoryId }
                             TransactionRow(
                                 transaction = transaction,
-                                categoryLabel = categories.firstOrNull { it.id == transaction.categoryId }
-                                    ?.let { category ->
+                                categoryIcon = category?.iconKey,
+                                categoryLabel = category?.let { category ->
                                         if (languageTag == "ru") category.nameRu ?: category.nameEn.orEmpty()
                                         else category.nameEn ?: category.nameRu.orEmpty()
                                     },
@@ -254,6 +282,7 @@ fun OperationsScreen(
 private fun TransactionRow(
     transaction: FinanceTransaction,
     categoryLabel: String?,
+    categoryIcon: String?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -269,7 +298,10 @@ private fun TransactionRow(
                 )
             }
             if (!categoryLabel.isNullOrBlank()) {
-                Text(categoryLabel, style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    if (categoryIcon != null) CategoryIcon(categoryIcon, modifier = Modifier.size(18.dp))
+                    Text(categoryLabel, style = MaterialTheme.typography.titleSmall)
+                }
             }
             if (transaction.comment.isNotBlank()) {
                 Text(transaction.comment, style = MaterialTheme.typography.bodyMedium)

@@ -192,7 +192,9 @@ class FinanceTrackerAcceptanceTest {
         click(R.string.operation_expenses)
         awaitLiteral("Second expense unique")
         click(R.string.operation_all_categories)
-        ui.onNode(hasText(firstCategoryName) and hasClickAction()).performClick()
+        ui.onNode(
+            hasText(firstCategoryName) and hasClickAction() and hasAnyAncestor(androidx.compose.ui.test.isPopup()),
+        ).performClick()
         awaitLiteral("First expense unique")
         fill(R.string.operation_search, "Second expense unique")
         awaitText(R.string.operation_search_empty)
