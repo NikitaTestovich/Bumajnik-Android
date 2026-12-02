@@ -10,7 +10,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.personalfinance.tracker.ui.theme.FinanceButton as Button
 import com.personalfinance.tracker.ui.theme.FinanceCard as Card
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.personalfinance.tracker.ui.common.FinanceIcon
+import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton
+import com.personalfinance.tracker.ui.theme.themeColorScheme
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -35,8 +48,13 @@ import com.personalfinance.tracker.R
 import com.personalfinance.tracker.domain.model.Category
 import com.personalfinance.tracker.domain.model.UserProfile
 
-private val supportedCurrencies = listOf("USD", "EUR", "RUB", "BYN")
-enum class ProfileSection { ALL, MORE, THEMES, SECURITY, BACKUP, CATEGORIES, UPDATES }
+private val supportedCurrencies = linkedMapOf(
+    "BYN" to R.string.currency_byn_name,
+    "RUB" to R.string.currency_rub_name,
+    "USD" to R.string.currency_usd_name,
+    "EUR" to R.string.currency_eur_name,
+)
+enum class ProfileSection { ALL, PROFILE, THEMES, SECURITY, BACKUP, CATEGORIES, UPDATES }
 
 @Composable
 fun ProfileScreen(
@@ -60,24 +78,23 @@ fun ProfileScreen(
     onExportFullBackup: () -> Unit = {},
     onRestoreFullBackup: () -> Unit = {},
 ) {
-    var name by remember(profile.name) { mutableStateOf(profile.name) }
-    var language by remember(profile.languageTag) { mutableStateOf(profile.languageTag) }
-    var currency by remember(profile.baseCurrency) { mutableStateOf(profile.baseCurrency) }
+    var name by rememberSaveable(profile.name) { mutableStateOf(profile.name) }
+    var language by rememberSaveable(profile.languageTag) { mutableStateOf(profile.languageTag) }
+    var currency by rememberSaveable(profile.baseCurrency) { mutableStateOf(profile.baseCurrency) }
     var editorOpen by remember { mutableStateOf(false) }
     var editingCategory by remember { mutableStateOf<Category?>(null) }
     var removingCategory by remember { mutableStateOf<Category?>(null) }
     val scope = rememberCoroutineScope()
-    var currencyMenu by remember { mutableStateOf(false) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (section != ProfileSection.ALL && section != ProfileSection.MORE) {
+            if (section != ProfileSection.ALL) {
                 TextButton(onClick = onBack) { Text(stringResource(R.string.family_back)) }
             }
-            if (section == ProfileSection.ALL || section == ProfileSection.MORE) {
+            if (section == ProfileSection.ALL || section == ProfileSection.PROFILE) {
             Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
             OutlinedTextField(
                 value = name,
@@ -91,20 +108,8 @@ fun ProfileScreen(
                 FilterChip(selected = language == "ru", onClick = { language = "ru" }, label = { Text("Русский") })
                 FilterChip(selected = language == "en", onClick = { language = "en" }, label = { Text("English") })
             }
-            Text(stringResource(R.string.profile_currency), style = MaterialTheme.typography.titleMedium)
-            Column {
-                TextButton(onClick = { currencyMenu = true }) {
-                    Text(currency, style = MaterialTheme.typography.bodyLarge)
-                }
-                DropdownMenu(expanded = currencyMenu, onDismissRequest = { currencyMenu = false }) {
-                    supportedCurrencies.forEach { code ->
-                        DropdownMenuItem(
-                            text = { Text(code) },
-                            onClick = { currency = code; currencyMenu = false },
-                        )
-                    }
-                }
-            }
+            BaseCurrencyField(currency, onSelect = { currency = it })
+            Text(stringResource(R.string.profile_currency_hint), style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = { onSave(name, language, currency) },
                 enabled = name.isNotBlank(),
@@ -112,17 +117,14 @@ fun ProfileScreen(
             ) {
                 Text(stringResource(R.string.profile_save))
             }
-            Button(onClick = onOpenFamily, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.family_open))
-            }
-            Button(onClick = onOpenGoal, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.goal_open))
-            }
-            if (section == ProfileSection.MORE) {
-                listOf(ProfileSection.THEMES to R.string.themes_title, ProfileSection.SECURITY to R.string.security_title,
-                    ProfileSection.BACKUP to R.string.backup_title, ProfileSection.CATEGORIES to R.string.profile_categories,
-                    ProfileSection.UPDATES to R.string.updates_title).forEach { (target, label) ->
-                    Button(onClick = { onOpenSection(target) }, modifier = Modifier.fillMaxWidth().testTag("open_${target.name}")) { Text(stringResource(label)) }
+            if (section == ProfileSection.PROFILE) {
+                ProfileThemeRow(selectedTheme, onClick = { onOpenSection(ProfileSection.THEMES) })
+            } else {
+                Button(onClick = onOpenFamily, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.family_open))
+                }
+                Button(onClick = onOpenGoal, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.goal_open))
                 }
             }
             }
@@ -190,4 +192,48 @@ fun ProfileScreen(
             confirmButton = { TextButton(modifier = Modifier.testTag("category_delete_confirm"), onClick = { scope.launch { onArchiveCategory(category.id); removingCategory = null } }) { Text(stringResource(R.string.category_delete)) } },
             dismissButton = { TextButton(onClick = { removingCategory = null }) { Text(stringResource(R.string.operation_cancel)) } })
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BaseCurrencyField(currency: String, onSelect: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val name = supportedCurrencies[currency]?.let { stringResource(it) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = if (name == null) currency else stringResource(R.string.profile_currency_option, currency, name),
+            onValueChange = {},
+            readOnly = true,
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                .testTag("profile_currency_picker"),
+            label = { Text(stringResource(R.string.profile_currency)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            supportedCurrencies.forEach { (code, resource) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.profile_currency_option, code, stringResource(resource))) },
+                    onClick = { onSelect(code); expanded = false },
+                    modifier = Modifier.testTag("profile_currency_$code").semantics { selected = code == currency },
+                    trailingIcon = { if (code == currency) Text("✓") },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileThemeRow(theme: com.personalfinance.tracker.ui.theme.AppTheme, onClick: () -> Unit) {
+    val colors = themeColorScheme(theme)
+    FinanceOutlinedButton(onClick, Modifier.fillMaxWidth().testTag("open_THEMES")) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.themes_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(theme.nameRes), style = MaterialTheme.typography.bodySmall)
+            }
+            listOf(colors.primary, colors.secondary, colors.background).forEach { Box(Modifier.size(12.dp).background(it)) }
+            FinanceIcon(R.drawable.ic_finance_next, Modifier.size(20.dp))
+        }
+    }
+    Text(stringResource(R.string.profile_theme_immediate), style = MaterialTheme.typography.bodySmall)
 }

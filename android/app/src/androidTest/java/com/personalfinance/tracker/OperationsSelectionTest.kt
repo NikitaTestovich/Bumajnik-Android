@@ -79,7 +79,7 @@ class OperationsSelectionTest {
   for (income in listOf(true, false)) {
    val tab = if (income) R.string.operation_income else R.string.operation_expenses
    click(tab)
-   ui.onNodeWithText("＋  ${app.getString(R.string.operation_add)}").performClick()
+   ui.onNodeWithTag("operation_add_button").performClick()
    saveForm("12", !income)
    selected(tab)
    ui.onNodeWithText(app.getString(R.string.operation_edit)).performClick()
@@ -117,10 +117,10 @@ class OperationsSelectionTest {
   for (income in listOf(true, false)) {
    val tab = if (income) R.string.operation_income else R.string.operation_expenses
    click(tab)
-   ui.onNodeWithText("＋  ${app.getString(R.string.operation_add)}").performClick()
+   ui.onNodeWithTag("operation_add_button").performClick()
    saveForm("12", !income)
    val before = records()
-   ui.onNodeWithText("＋  ${app.getString(R.string.operation_add)}").performClick()
+   ui.onNodeWithTag("operation_add_button").performClick()
    waitText(R.string.operation_amount)
    ui.onNodeWithText(app.getString(R.string.operation_amount)).performTextInput("93")
    systemBackFromForm()

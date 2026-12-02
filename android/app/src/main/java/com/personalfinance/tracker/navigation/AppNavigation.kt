@@ -10,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import com.personalfinance.tracker.ui.common.FinanceIcon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +49,7 @@ import com.personalfinance.tracker.ui.onboarding.WelcomeScreen
 import com.personalfinance.tracker.ui.onboarding.WelcomeViewModel
 import com.personalfinance.tracker.ui.profile.ProfileScreen
 import com.personalfinance.tracker.ui.profile.ProfileSection
+import com.personalfinance.tracker.ui.profile.SettingsScreen
 import com.personalfinance.tracker.ui.profile.ProfileViewModel
 import com.personalfinance.tracker.ui.family.FamilyScreen
 import com.personalfinance.tracker.ui.goals.GoalScreen
@@ -68,13 +70,14 @@ private const val TransactionFormRoute = "transaction_form/{type}?transactionId=
 private data class MainDestination(
     val route: String,
     val labelRes: Int,
+    val iconRes: Int,
 )
 
 private val mainDestinations = listOf(
-    MainDestination(HomeRoute, R.string.navigation_home),
-    MainDestination(OperationsRoute, R.string.navigation_operations),
-    MainDestination(ReportsRoute, R.string.navigation_reports),
-    MainDestination(MoreRoute, R.string.navigation_more),
+    MainDestination(HomeRoute, R.string.navigation_home, R.drawable.ic_finance_home),
+    MainDestination(OperationsRoute, R.string.navigation_operations, R.drawable.ic_finance_operations),
+    MainDestination(ReportsRoute, R.string.navigation_reports, R.drawable.ic_finance_report),
+    MainDestination(MoreRoute, R.string.navigation_more, R.drawable.ic_finance_gear),
 )
 
 @Composable
@@ -209,7 +212,8 @@ fun AppNavigation() {
                     NavigationBar {
                         mainDestinations.forEach { destination ->
                             NavigationBarItem(
-                                selected = currentRoute == destination.route,
+                                selected = currentRoute == destination.route ||
+                                    (destination.route == MoreRoute && currentRoute?.startsWith("more_") == true),
                                 onClick = {
                                     navController.navigate(destination.route) {
                                         popUpTo(navController.graph.findStartDestination().id) {
@@ -219,7 +223,7 @@ fun AppNavigation() {
                                         restoreState = true
                                     }
                                 },
-                                icon = {},
+                                icon = { FinanceIcon(destination.iconRes) },
                                 label = { Text(stringResource(destination.labelRes)) },
                             )
                         }
@@ -282,7 +286,16 @@ fun AppNavigation() {
                         onCancel = { navController.popBackStack() },
                     )
                 }
-                listOf(MoreRoute to ProfileSection.MORE, "more_themes" to ProfileSection.THEMES,
+                composable(MoreRoute) {
+                    val currentProfile = profile
+                    if (currentProfile == null) LoadingScreen() else SettingsScreen(
+                        profile = currentProfile,
+                        onOpenSection = { target -> navController.navigate("more_${target.name.lowercase()}") },
+                        onOpenFamily = { navController.navigate(FamilyRoute) },
+                        onOpenGoal = { navController.navigate(GoalRoute) },
+                    )
+                }
+                listOf("more_profile" to ProfileSection.PROFILE, "more_themes" to ProfileSection.THEMES,
                     "more_security" to ProfileSection.SECURITY, "more_backup" to ProfileSection.BACKUP,
                     "more_categories" to ProfileSection.CATEGORIES).forEach { (route, section) -> composable(route) {
                     val currentProfile = profile

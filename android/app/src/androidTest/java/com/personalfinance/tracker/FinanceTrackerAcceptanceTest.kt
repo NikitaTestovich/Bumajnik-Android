@@ -16,6 +16,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.hasClickAction
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -98,6 +101,104 @@ class FinanceTrackerAcceptanceTest {
         app.container.database.clearAllTables()
     }
 
+    @Test fun settingsShowsProfileThenCategoriesAndReturnsFromProfile() {
+        onboard()
+        navigate(R.string.navigation_more)
+        val profileRow = ui.onNodeWithTag("open_PROFILE").assertIsDisplayed()
+        val categoryRow = ui.onNodeWithTag("open_CATEGORIES").assertIsDisplayed()
+        assertTrue(profileRow.fetchSemanticsNode().boundsInRoot.top < categoryRow.fetchSemanticsNode().boundsInRoot.top)
+        profileRow.performClick()
+        awaitText(R.string.profile_currency)
+        ui.onNodeWithTag("open_THEMES").performScrollTo().assertIsDisplayed()
+        androidx.test.espresso.Espresso.pressBack()
+        ui.onNodeWithTag("open_PROFILE").assertIsDisplayed()
+    }
+
+    @Test fun freshWindowProtectsScreenshotsWithoutAnAppCode() {
+        val isolatedName = "screenshot-default-${UUID.randomUUID()}"
+        val isolated = object : android.content.ContextWrapper(app) {
+            override fun getApplicationContext(): Context = this
+            override fun getSharedPreferences(name: String, mode: Int) = app.getSharedPreferences(isolatedName, mode)
+        }
+        try {
+            val store = com.personalfinance.tracker.data.preferences.ScreenshotProtectionStore(isolated)
+            assertTrue(store.enabled.value)
+            store.setEnabled(false)
+            assertTrue(!com.personalfinance.tracker.data.preferences.ScreenshotProtectionStore(isolated).enabled.value)
+        } finally {
+            app.deleteSharedPreferences(isolatedName)
+        }
+        instrumentation.runOnMainSync { app.screenshotProtection.setEnabled(true) }
+        onboard()
+        assertTrue(!app.appLock.state.value.enabled)
+        scenario!!.onActivity {
+            assertTrue(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
+        }
+    }
+
+    @Test fun screenshotToggleAppliesImmediatelyAndSurvivesRecreation() {
+        onboard()
+        val protection = app.screenshotProtection
+        val before = protection.enabled.value
+        try {
+            instrumentation.runOnMainSync { protection.setEnabled(true) }
+            navigate(R.string.navigation_more)
+            ui.onNodeWithTag("open_SECURITY").performClick()
+            val toggle = ui.onNodeWithTag("screenshot_protection").performScrollTo()
+            toggle.assertIsOn().performClick().assertIsOff()
+            ui.waitForIdle()
+            scenario!!.onActivity {
+                assertTrue(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE == 0)
+                assertTrue(!it.appLock.state.value.enabled)
+            }
+            assertTrue(!com.personalfinance.tracker.data.preferences.ScreenshotProtectionStore(app).enabled.value)
+            scenario!!.recreate()
+            scenario!!.onActivity {
+                assertTrue(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE == 0)
+            }
+            if (ui.onAllNodes(hasTestTag("screenshot_protection")).fetchSemanticsNodes().isEmpty()) {
+                navigate(R.string.navigation_more)
+                ui.onNodeWithTag("open_SECURITY").performClick()
+            }
+            ui.onNodeWithTag("screenshot_protection").performScrollTo().assertIsOff().performClick().assertIsOn()
+            ui.waitForIdle()
+            scenario!!.onActivity {
+                assertTrue(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
+            }
+        } finally {
+            instrumentation.runOnMainSync { protection.setEnabled(before) }
+        }
+    }
+
+    @Test fun screenshotToggleDoesNotDisableAnExistingAppCode() {
+        onboard()
+        val protection = app.screenshotProtection
+        val before = protection.enabled.value
+        try {
+            instrumentation.runOnMainSync { protection.setEnabled(true) }
+            assertEquals(com.personalfinance.tracker.security.LockResult.SUCCESS,
+                runBlocking { app.appLock.enable("Ab12", biometrics = false, deviceSecure = true) })
+            navigate(R.string.navigation_more)
+            ui.onNodeWithTag("open_SECURITY").performClick()
+            val toggle = ui.onNodeWithTag("screenshot_protection").performScrollTo()
+            toggle.assertIsOn().performClick().assertIsOff()
+            ui.waitForIdle()
+            scenario!!.onActivity {
+                assertTrue(it.appLock.state.value.enabled)
+                assertTrue(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE == 0)
+            }
+            toggle.performClick().assertIsOn()
+            ui.waitForIdle()
+            scenario!!.onActivity {
+                assertTrue(it.appLock.state.value.enabled)
+                assertTrue(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
+            }
+        } finally {
+            runBlocking { app.appLock.recoverAfterDeviceCredential(app.appLock.generation) }
+            instrumentation.runOnMainSync { protection.setEnabled(before) }
+        }
+    }
+
     @Test fun onboardingPersistsProfileAndBottomNavigationOpensEveryDestination() {
         button(R.string.welcome_continue).assertIsNotEnabled()
         onboard()
@@ -111,6 +212,7 @@ class FinanceTrackerAcceptanceTest {
         navigate(R.string.navigation_reports)
         awaitText(R.string.reports_period)
         navigate(R.string.navigation_more)
+        ui.onNodeWithTag("open_PROFILE").performClick()
         awaitText(R.string.profile_title)
         navigate(R.string.navigation_home)
         awaitText(R.string.home_balance)
@@ -192,7 +294,9 @@ class FinanceTrackerAcceptanceTest {
         click(R.string.operation_expenses)
         awaitLiteral("Second expense unique")
         click(R.string.operation_all_categories)
-        ui.onNode(hasText(firstCategoryName) and hasClickAction()).performClick()
+        ui.onNode(
+            hasText(firstCategoryName) and hasClickAction() and hasAnyAncestor(androidx.compose.ui.test.isPopup()),
+        ).performClick()
         awaitLiteral("First expense unique")
         fill(R.string.operation_search, "Second expense unique")
         awaitText(R.string.operation_search_empty)
@@ -217,8 +321,10 @@ class FinanceTrackerAcceptanceTest {
         }
         awaitLiteral("+800.00 USD")
         ui.onNodeWithTag("home_month_balance").performScrollTo().assertIsDisplayed().assertTextEquals("+800.00 USD")
-        ui.onNodeWithText("${text(R.string.home_income)}: 1000.00 USD").performScrollTo().assertIsDisplayed()
-        ui.onNodeWithText("${text(R.string.home_expenses)}: 200.00 USD").performScrollTo().assertIsDisplayed()
+        val inBalanceCard = hasAnyAncestor(hasTestTag("home_balance_card"))
+        listOf(text(R.string.home_income), "1000.00 USD", text(R.string.home_expenses), "200.00 USD").forEach { label ->
+            ui.onNode(hasText(label) and inBalanceCard).performScrollTo().assertIsDisplayed()
+        }
         ui.onNodeWithText(text(R.string.home_latest)).performScrollTo().assertIsDisplayed()
         ui.onNode(hasText("200.00 USD") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("home_block_latest")))
             .performScrollTo().assertIsDisplayed()
@@ -270,27 +376,32 @@ class FinanceTrackerAcceptanceTest {
     @Test fun profileSavesNameCurrencyAndBothLanguagesAcrossRecreation() {
         onboard()
         navigate(R.string.navigation_more)
+        ui.onNodeWithTag("open_PROFILE").performClick()
         awaitText(R.string.profile_title)
         fill(R.string.profile_name, "Updated User")
         ui.onNodeWithText("Русский").performClick()
-        ui.onNodeWithText("USD").performClick()
-        ui.onNodeWithText("EUR").performClick()
+        ui.onNodeWithTag("profile_currency_picker").performClick()
+        ui.onNodeWithTag("profile_currency_USD").assertIsSelected()
+        listOf("BYN", "RUB", "USD", "EUR").forEach { ui.onNodeWithTag("profile_currency_$it").assertExists() }
+        ui.onNodeWithTag("profile_currency_EUR").performClick()
         click(R.string.profile_save)
         awaitProfile("ru", "EUR")
         // Locale changes recreate MainActivity; navigate again using its current resources.
         navigate(R.string.navigation_more)
+        ui.onNodeWithTag("open_PROFILE").performClick()
         awaitText(R.string.profile_title)
         ui.onNodeWithText("Русский").assertIsSelected()
-        ui.onNodeWithText("EUR").assertIsDisplayed()
+        ui.onNode(hasTestTag("profile_currency_picker") and hasText("EUR", substring = true)).assertIsDisplayed()
         assertEquals("Updated User", runBlocking { repository.observeProfile().first() }!!.name)
         ui.onNodeWithText("English").performClick()
         click(R.string.profile_save)
         awaitProfile("en", "EUR")
         scenario!!.recreate()
         navigate(R.string.navigation_more)
+        ui.onNodeWithTag("open_PROFILE").performClick()
         awaitText(R.string.profile_title)
         ui.onNodeWithText("English").assertIsSelected()
-        ui.onNodeWithText("EUR").assertIsDisplayed()
+        ui.onNode(hasTestTag("profile_currency_picker") and hasText("EUR", substring = true)).assertIsDisplayed()
         assertEquals("Updated User", runBlocking { repository.observeProfile().first() }!!.name)
     }
 

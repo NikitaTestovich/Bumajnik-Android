@@ -1,6 +1,7 @@
 package com.personalfinance.tracker
 
 import android.app.Application
+import com.personalfinance.tracker.data.preferences.ScreenshotProtectionStore
 import androidx.room.Room
 import com.personalfinance.tracker.data.local.AppDatabase
 import com.personalfinance.tracker.data.local.MIGRATION_1_2
@@ -24,6 +25,8 @@ class FinanceApplication : Application() {
         private set
     lateinit var themeStore: com.personalfinance.tracker.data.preferences.ThemeStore
         private set
+    lateinit var screenshotProtection: ScreenshotProtectionStore
+        private set
     lateinit var appLock: com.personalfinance.tracker.security.AppLockController
         private set
     lateinit var container: FinanceContainer
@@ -33,6 +36,7 @@ class FinanceApplication : Application() {
         super.onCreate()
         operationsTabStore = com.personalfinance.tracker.data.preferences.OperationsTabStore(this)
         themeStore = com.personalfinance.tracker.data.preferences.ThemeStore(this)
+        screenshotProtection = ScreenshotProtectionStore(this)
         appLock = com.personalfinance.tracker.security.AppLockController(
             com.personalfinance.tracker.security.AppLockStore(this),
         )

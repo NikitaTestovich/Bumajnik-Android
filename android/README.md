@@ -1,5 +1,11 @@
 # Finance Tracker for Android
 
+## Version 1.25 — in development
+
+Version name 1.25, version code 10. Navigation and action icons are Android vectors tinted by the active theme. Balance accent tests check all seven theme palettes. See [verification](../docs/testing-1.25.md).
+
+The 1.25 Settings tab includes a profile currency picker and an installation-local screenshot protection switch. The switch defaults to on.
+
 ## Version 1.24 — released
 
 This checkout uses versionName 1.24 / versionCode 9. The owner-signed APK and the 1.23-to-1.24 in-place upgrade were checked on a test phone and emulator; see [verification and limitations](../docs/testing-1.24.md).

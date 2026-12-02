@@ -4,6 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import com.personalfinance.tracker.ui.categories.CategoryIcon
+import com.personalfinance.tracker.ui.common.FinanceIcon
+import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
@@ -112,7 +117,10 @@ fun OperationsScreen(
                     onClick = { onAdd(selectedType) },
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp).testTag("operation_add_button"),
                 ) {
-                    Text("＋  ${stringResource(R.string.operation_add)}", style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FinanceIcon(R.drawable.ic_finance_add)
+                        Text(stringResource(R.string.operation_add), style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             },
         ) { padding ->
@@ -144,8 +152,20 @@ fun OperationsScreen(
                         }
                     }
                 }
-                TextButton(onClick = { searchOpen = !searchOpen; if (!searchOpen) { search = ""; categoryFilter = null } }, modifier = Modifier.testTag("operation_search_toggle")) {
-                    Text(stringResource(if (searchOpen) R.string.operation_search_close else R.string.operation_search_open))
+                OutlinedButton(
+                    onClick = {
+                        searchOpen = !searchOpen
+                        if (!searchOpen) {
+                            search = ""
+                            categoryFilter = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("operation_search_toggle"),
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FinanceIcon(if (searchOpen) R.drawable.ic_finance_close else R.drawable.ic_finance_search)
+                        Text(stringResource(if (searchOpen) R.string.operation_search_close else R.string.operation_search_open))
+                    }
                 }
                 if (searchOpen) {
                 OutlinedTextField(
@@ -154,10 +174,21 @@ fun OperationsScreen(
                 )
                 if (selectedType == TransactionType.EXPENSE) {
                     Column {
-                        TextButton(onClick = { categoryMenu = true }) {
-                            Text(categories.firstOrNull { it.id == categoryFilter }?.let {
-                                if (languageTag == "ru") it.nameRu ?: it.nameEn.orEmpty() else it.nameEn ?: it.nameRu.orEmpty()
-                            } ?: stringResource(R.string.operation_all_categories))
+                        Text(stringResource(R.string.operation_filter_category), style = MaterialTheme.typography.labelLarge)
+                        OutlinedButton(
+                            onClick = { categoryMenu = true },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FinanceIcon(R.drawable.ic_finance_filter, Modifier.size(20.dp))
+                                Text(
+                                    text = categories.firstOrNull { it.id == categoryFilter }?.let {
+                                        if (languageTag == "ru") it.nameRu ?: it.nameEn.orEmpty() else it.nameEn ?: it.nameRu.orEmpty()
+                                    } ?: stringResource(R.string.operation_all_categories),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                FinanceIcon(if (categoryMenu) R.drawable.ic_finance_collapse else R.drawable.ic_finance_expand, Modifier.size(20.dp))
+                            }
                         }
                         DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.operation_all_categories)) }, onClick = { categoryFilter = null; categoryMenu = false })
@@ -196,10 +227,11 @@ fun OperationsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(filtered, key = { it.id }) { transaction ->
+                            val category = categories.firstOrNull { it.id == transaction.categoryId }
                             TransactionRow(
                                 transaction = transaction,
-                                categoryLabel = categories.firstOrNull { it.id == transaction.categoryId }
-                                    ?.let { category ->
+                                categoryIcon = category?.iconKey,
+                                categoryLabel = category?.let { category ->
                                         if (languageTag == "ru") category.nameRu ?: category.nameEn.orEmpty()
                                         else category.nameEn ?: category.nameRu.orEmpty()
                                     },
@@ -245,33 +277,46 @@ fun OperationsScreen(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TransactionRow(
     transaction: FinanceTransaction,
     categoryLabel: String?,
+    categoryIcon: String?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(FinanceDateFormat.format(transaction.date))
-                if (transaction.comment.isNotBlank()) Text(transaction.comment)
-                if (!categoryLabel.isNullOrBlank()) Text(categoryLabel, style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(FinanceDateFormat.format(transaction.date), Modifier.weight(1f))
+                Text(
+                    "${formatAmount(transaction.money.minorUnits)} ${transaction.money.currencyCode}",
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                )
             }
-            Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-                Text("${formatAmount(transaction.money.minorUnits)} ${transaction.money.currencyCode}")
-                Row {
-                    TextButton(onClick = onEdit) { Text(stringResource(R.string.operation_edit)) }
-                    TextButton(onClick = onDelete) { Text(stringResource(R.string.operation_delete)) }
+            if (!categoryLabel.isNullOrBlank()) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    if (categoryIcon != null) CategoryIcon(categoryIcon, modifier = Modifier.size(18.dp))
+                    Text(categoryLabel, style = MaterialTheme.typography.titleSmall)
                 }
+            }
+            if (transaction.comment.isNotBlank()) {
+                Text(transaction.comment, style = MaterialTheme.typography.bodyMedium)
+            }
+            androidx.compose.foundation.layout.FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onEdit) { Text(stringResource(R.string.operation_edit)) }
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.operation_delete)) }
             }
         }
     }
 }
+
 
 private fun formatAmount(minorUnits: Long): String =
     BigDecimal.valueOf(minorUnits, 2).setScale(2).toPlainString()
