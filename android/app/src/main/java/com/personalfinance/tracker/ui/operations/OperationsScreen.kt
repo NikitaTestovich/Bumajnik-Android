@@ -154,7 +154,11 @@ fun OperationsScreen(
                 )
                 if (selectedType == TransactionType.EXPENSE) {
                     Column {
-                        TextButton(onClick = { categoryMenu = true }) {
+                        Text(stringResource(R.string.operation_filter_category), style = MaterialTheme.typography.labelLarge)
+                        com.personalfinance.tracker.ui.theme.FinanceOutlinedButton(
+                            onClick = { categoryMenu = true },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
                             Text(categories.firstOrNull { it.id == categoryFilter }?.let {
                                 if (languageTag == "ru") it.nameRu ?: it.nameEn.orEmpty() else it.nameEn ?: it.nameRu.orEmpty()
                             } ?: stringResource(R.string.operation_all_categories))
@@ -245,6 +249,7 @@ fun OperationsScreen(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TransactionRow(
     transaction: FinanceTransaction,
@@ -253,25 +258,33 @@ private fun TransactionRow(
     onDelete: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(FinanceDateFormat.format(transaction.date))
-                if (transaction.comment.isNotBlank()) Text(transaction.comment)
-                if (!categoryLabel.isNullOrBlank()) Text(categoryLabel, style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(FinanceDateFormat.format(transaction.date), Modifier.weight(1f))
+                Text(
+                    "${formatAmount(transaction.money.minorUnits)} ${transaction.money.currencyCode}",
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                )
             }
-            Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-                Text("${formatAmount(transaction.money.minorUnits)} ${transaction.money.currencyCode}")
-                Row {
-                    TextButton(onClick = onEdit) { Text(stringResource(R.string.operation_edit)) }
-                    TextButton(onClick = onDelete) { Text(stringResource(R.string.operation_delete)) }
-                }
+            if (!categoryLabel.isNullOrBlank()) {
+                Text(categoryLabel, style = MaterialTheme.typography.titleSmall)
+            }
+            if (transaction.comment.isNotBlank()) {
+                Text(transaction.comment, style = MaterialTheme.typography.bodyMedium)
+            }
+            androidx.compose.foundation.layout.FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onEdit) { Text(stringResource(R.string.operation_edit)) }
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.operation_delete)) }
             }
         }
     }
 }
+
 
 private fun formatAmount(minorUnits: Long): String =
     BigDecimal.valueOf(minorUnits, 2).setScale(2).toPlainString()

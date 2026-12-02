@@ -278,4 +278,7 @@
     <string name="full_backup_password_confirm">Повторите пароль</string>
     <string name="full_backup_legacy_warning">Эта старая копия не зашифрована.</string>
     <string name="full_backup_password_error">Неверный пароль или копия повреждена. Попробуйте ещё раз.</string>
+    <string name="operation_filter_category">Категория</string>
+    <string name="chart_category_expanded">Развёрнуто</string>
+    <string name="chart_category_collapsed">Свёрнуто</string>
 </resources>

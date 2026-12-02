@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25 — unreleased
+
+Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. The existing themes supply the colours.
+
 ## 1.24 — released
 
 - Align date and amount in personal report expense details, with comments and separators.

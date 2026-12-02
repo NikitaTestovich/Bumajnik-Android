@@ -1,5 +1,9 @@
 # Finance Tracker — current product specification
 
+## Version 1.25 — in development
+
+Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. The existing themes supply the colours. See the [detailed design](specs/version-1.25.md).
+
 ## Version 1.24 — released
 
 Personal report expense details display date and converted amount on one row, with the optional comment below and a divider between operations; the original amount is retained for foreign-currency entries. Personal and family income/expense comparisons use width-adaptive labelled horizontal bars. The Forest after rain theme uses the Fresh Conifer palette. Version 1.24 is published; see [1.24 verification and limitations](testing-1.24.md).

@@ -278,4 +278,7 @@
     <string name="full_backup_password_confirm">Confirm password</string>
     <string name="full_backup_legacy_warning">This older backup is not encrypted.</string>
     <string name="full_backup_password_error">Incorrect password or damaged backup. Try again.</string>
+    <string name="operation_filter_category">Category</string>
+    <string name="chart_category_expanded">Expanded</string>
+    <string name="chart_category_collapsed">Collapsed</string>
 </resources>

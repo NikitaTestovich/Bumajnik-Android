@@ -218,7 +218,13 @@ fun ReportsScreen() {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.reports_comparison), style = MaterialTheme.typography.titleLarge)
-                        Text(baseCurrency, style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.reports_current_balance), style = MaterialTheme.typography.titleMedium)
+                        Text(formatSignedAmount(summary.balance.minorUnits, baseCurrency), style = MaterialTheme.typography.headlineSmall)
+                        current.previousSummary?.let { previous ->
+                            Text(stringResource(R.string.reports_delta_balance,
+                                formatDeltaAmount(summary.balance.minorUnits, previous.balance.minorUnits, baseCurrency),
+                                changePercent(summary.balance.minorUnits, previous.balance.minorUnits, context.getString(R.string.reports_new_value))))
+                        }
                         if (current.firstTransactionDate != null) {
                             FinanceCharts.GroupedColumnChart(
                                 groups = listOf(
@@ -233,8 +239,6 @@ fun ReportsScreen() {
                                 ),
                             )
                         }
-                        Text(stringResource(R.string.reports_current_balance), style = MaterialTheme.typography.titleMedium)
-                        Text(formatSignedAmount(summary.balance.minorUnits, baseCurrency), style = MaterialTheme.typography.headlineSmall)
                     }
                 }
                 current.previousSummary?.let { previous ->
@@ -255,9 +259,6 @@ fun ReportsScreen() {
                             Text(stringResource(R.string.reports_delta_expense,
                                 formatDeltaAmount(summary.expense.minorUnits, previous.expense.minorUnits, baseCurrency),
                                 changePercent(summary.expense.minorUnits, previous.expense.minorUnits, context.getString(R.string.reports_new_value))))
-                            Text(stringResource(R.string.reports_delta_balance,
-                                formatDeltaAmount(summary.balance.minorUnits, previous.balance.minorUnits, baseCurrency),
-                                changePercent(summary.balance.minorUnits, previous.balance.minorUnits, context.getString(R.string.reports_new_value))))
                         }
                     }
                 }
@@ -268,8 +269,7 @@ fun ReportsScreen() {
                             Text(stringResource(R.string.reports_no_expenses))
                         } else {
                             Text(baseCurrency, style = MaterialTheme.typography.labelLarge)
-                            FinanceCharts.CategoryBreakdownBars(
-                                items = current.categories.map { category ->
+                            val breakdown = current.categories.map { category ->
                                     CategoryBreakdownItem(
                                         label = category.name,
                                         iconKey = category.iconKey,
@@ -277,7 +277,11 @@ fun ReportsScreen() {
                                         share = if (summary.expense.minorUnits <= 0L) 0f
                                         else (category.minorUnits.toDouble() / summary.expense.minorUnits.toDouble()).toFloat(),
                                     )
-                                },
+                            }
+                            FinanceCharts.CategoryRing(breakdown, "${formatAmount(summary.expense.minorUnits)} $baseCurrency")
+                            FinanceCharts.CategoryBreakdownBars(
+                                items = breakdown,
+                                isExpanded = { index -> expandedCategory == (current.categories[index].categoryId ?: "__uncategorized__") },
                                 onCategoryClick = { index ->
                                     val key = current.categories[index].categoryId ?: "__uncategorized__"
                                     expandedCategory = if (expandedCategory == key) null else key

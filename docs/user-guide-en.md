@@ -1,5 +1,9 @@
 # Finance Tracker — user guide
 
+## Version 1.25 — in development
+
+Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. The existing themes supply the colours. In Reports or Family, tap a row with a chevron to show or hide its individual expenses.
+
 ## Version 1.24 — released
 
 In personal reports, expand an expense category to see each date and converted amount on one line, with any comment below. If an expense was recorded in another currency, its original amount is also shown. Income and expense comparisons in personal and family reports use horizontal bars sized to the available width. The Forest after rain theme has a refreshed palette. These changes are available in version 1.24.

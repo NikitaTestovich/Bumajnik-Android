@@ -236,10 +236,14 @@ fun FamilyScreen(onBack: () -> Unit) {
                         if (report.expensesByCategory.isEmpty()) Text(stringResource(R.string.reports_no_expenses))
                         else {
                         val sortedCategories = report.expensesByCategory.entries.sortedByDescending { it.value }
-                        FinanceCharts.CategoryBreakdownBars(items = sortedCategories.map { (category, value) ->
+                        val breakdown = sortedCategories.map { (category, value) ->
                             val categoryId = categoryNamesById.entries.firstOrNull { it.value.trim().equals(category.trim(), ignoreCase = true) }?.key
                             val icon = categories.firstOrNull { it.id == categoryId }?.iconKey ?: "other"
                             CategoryBreakdownItem(category, value, if (report.expensesMinorUnits <= 0L) 0f else (value.toDouble() / report.expensesMinorUnits).toFloat(), icon)
+                        }
+                        FinanceCharts.CategoryRing(breakdown, "${amount(report.expensesMinorUnits)} $baseCurrency")
+                        FinanceCharts.CategoryBreakdownBars(items = breakdown, isExpanded = { index ->
+                            expandedCategory == sortedCategories[index].key
                         }, onCategoryClick = { index ->
                             val category = sortedCategories[index].key
                             expandedCategory = if (expandedCategory == category) null else category

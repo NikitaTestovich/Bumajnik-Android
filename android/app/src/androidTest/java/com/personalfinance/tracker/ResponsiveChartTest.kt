@@ -81,4 +81,31 @@ class ResponsiveChartTest {
             }
         }
     }
+
+    @Test fun categoryDisclosureReportsItsStateAndWorksWithTheRing() {
+        ui.setContent {
+            val expanded = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            FinanceTheme(AppThemeRegistry.resolve(11)) {
+                androidx.compose.foundation.layout.Column {
+                    val items = listOf(CategoryBreakdownItem("Groceries", 12345, 1f))
+                    FinanceCharts.CategoryRing(items, "123.45 BYN")
+                    FinanceCharts.CategoryBreakdownBars(
+                        items,
+                        onCategoryClick = { expanded.value = !expanded.value },
+                        isExpanded = { expanded.value },
+                        details = { if (expanded.value) androidx.compose.material3.Text("Demo receipt") },
+                    )
+                }
+            }
+        }
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val row = ui.onNodeWithContentDescription("Groceries", substring = true)
+        val state = androidx.compose.ui.semantics.SemanticsProperties.StateDescription
+        ui.onNodeWithText("123.45 BYN").assertExists()
+        row.assert(SemanticsMatcher.expectValue(state, context.getString(R.string.chart_category_collapsed)))
+        ui.onNodeWithText("Demo receipt").assertDoesNotExist()
+        row.performClick()
+        row.assert(SemanticsMatcher.expectValue(state, context.getString(R.string.chart_category_expanded)))
+        ui.onNodeWithText("Demo receipt").assertExists()
+    }
 }

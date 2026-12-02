@@ -1,5 +1,9 @@
 # Finance Tracker for Android
 
+## Version 1.25 — in development
+
+Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. The existing themes supply the colours. See [verification](docs/testing-1.25.md).
+
 ## Version 1.24 — released
 
 Version 1.24 refreshes report details, adapts income and expense charts and updates the Forest after rain palette. See [verification and limitations](docs/testing-1.24.md) and the [published release](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.24).
