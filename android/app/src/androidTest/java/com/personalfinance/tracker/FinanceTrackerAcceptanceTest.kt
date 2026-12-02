@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -219,8 +220,10 @@ class FinanceTrackerAcceptanceTest {
         }
         awaitLiteral("+800.00 USD")
         ui.onNodeWithTag("home_month_balance").performScrollTo().assertIsDisplayed().assertTextEquals("+800.00 USD")
-        ui.onNodeWithText("${text(R.string.home_income)}: 1000.00 USD").performScrollTo().assertIsDisplayed()
-        ui.onNodeWithText("${text(R.string.home_expenses)}: 200.00 USD").performScrollTo().assertIsDisplayed()
+        val inBalanceCard = hasAnyAncestor(hasTestTag("home_balance_card"))
+        listOf(text(R.string.home_income), "1000.00 USD", text(R.string.home_expenses), "200.00 USD").forEach { label ->
+            ui.onNode(hasText(label) and inBalanceCard).performScrollTo().assertIsDisplayed()
+        }
         ui.onNodeWithText(text(R.string.home_latest)).performScrollTo().assertIsDisplayed()
         ui.onNode(hasText("200.00 USD") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("home_block_latest")))
             .performScrollTo().assertIsDisplayed()
