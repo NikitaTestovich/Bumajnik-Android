@@ -1,6 +1,6 @@
 # Finance Tracker for Android
 
-## Version 1.25 — in development
+## Version 1.25 — released December 2, 2026
 
 Version name 1.25, version code 10. Navigation and action icons are Android vectors tinted by the active theme. Balance accent tests check all seven theme palettes. See [verification](../docs/testing-1.25.md).
 
