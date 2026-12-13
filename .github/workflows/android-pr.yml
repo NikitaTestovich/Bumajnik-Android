@@ -1,7 +1,9 @@
-name: Android PR
+name: Android CI
 
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
