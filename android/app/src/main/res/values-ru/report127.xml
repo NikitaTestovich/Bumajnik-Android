@@ -1,0 +1,21 @@
+<resources>
+    <string name="report_total">Всего за период</string>
+    <string name="report_balance">Баланс за период</string>
+    <string name="report_categories_count">Категорий: %1$d</string>
+    <string name="report_export">CSV</string>
+    <string name="report_export_options">Экспорт в CSV или XLSX</string>
+    <string name="report_zero">Доходы и расходы за этот период равны 0.</string>
+    <string name="report_no_comparison">Нет расчёта за предыдущий период.</string>
+    <plurals name="report_all">
+        <item quantity="one">Все операции (%1$d)</item>
+        <item quantity="few">Все %1$d операции</item>
+        <item quantity="many">Все %1$d операций</item>
+        <item quantity="other">Все %1$d операции</item>
+    </plurals>
+    <plurals name="report_members">
+        <item quantity="one">%1$d участник</item>
+        <item quantity="few">%1$d участника</item>
+        <item quantity="many">%1$d участников</item>
+        <item quantity="other">%1$d участника</item>
+    </plurals>
+</resources>

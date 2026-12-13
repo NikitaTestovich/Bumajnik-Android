@@ -63,4 +63,18 @@ class ReportExpenseDetailTest {
         assertTrue("date must remain visible", date.width > 0f)
         ui.onNodeWithText(amount).assertIsDisplayed()
     }
+
+    @Test fun longFamilyMemberKeepsConvertedAmountAboveOriginal() {
+        val owner = "Мария Пример с очень длинным именем"
+        ui.setContent {
+            androidx.compose.foundation.layout.Box(Modifier.width(320.dp)) {
+                ReportExpenseDetail("21-09-2026", "25,83 BYN", "", "8,61 USD", owner)
+            }
+        }
+        ui.onNodeWithText(owner).assertIsDisplayed()
+        val converted = ui.onNodeWithText("25,83 BYN").fetchSemanticsNode().boundsInRoot
+        val original = ui.onNodeWithText("8,61 USD").fetchSemanticsNode().boundsInRoot
+        assertTrue(converted.right == original.right && converted.bottom <= original.top)
+        ui.onNodeWithTag("expense_detail_comment").assertDoesNotExist()
+    }
 }

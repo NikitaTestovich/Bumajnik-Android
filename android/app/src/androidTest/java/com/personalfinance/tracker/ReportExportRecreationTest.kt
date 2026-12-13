@@ -44,11 +44,35 @@ class ReportExportRecreationTest {
     }
     @After fun cleanup() { if (prepared) { app.container.database.clearAllTables(); if (::output.isInitialized) output.delete() } }
 
+    private fun openExportMenu() {
+        ui.waitUntil(10000) {
+            ui.onAllNodes(hasTestTag("report_export_menu") and isEnabled())
+                .fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        }
+        ui.onNodeWithTag("report_export_menu").performClick()
+        ui.onNodeWithText(app.getString(R.string.reports_export_spreadsheet)).assertIsDisplayed()
+    }
+
+    @Test fun invalidStartKeepsPeriodOpenAndBlocksExport() {
+        ui.setContent { FinanceTheme { ReportsScreen() } }
+        ui.waitUntil(10000) {
+            ui.onAllNodes(hasTestTag("report_period_toggle") and isEnabled())
+                .fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        }
+        ui.onNodeWithTag("report_period_toggle").performClick()
+        val field = ui.onNode(hasText(app.getString(R.string.reports_from)) and hasSetTextAction())
+        field.performTextReplacement("31-02-2026")
+        ui.onNodeWithText(app.getString(R.string.reports_apply)).performScrollTo().performClick()
+        field.assertIsFocused()
+        ui.onNodeWithText(app.getString(R.string.reports_error_invalid_dates)).assertExists()
+        ui.onNodeWithTag("report_export_menu").assertIsNotEnabled()
+    }
+
     @Test fun systemPickerExportsCurrentComments() {
         ui.setContent { FinanceTheme { ReportsScreen() } }
         val label = app.getString(R.string.reports_export_csv)
-        ui.waitUntil(10000) { ui.onAllNodesWithText(label).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty() }
-        ui.onNodeWithText(label).performScrollTo().performClick()
+        openExportMenu()
+        ui.onNodeWithText(label).performClick()
         val automation = instrumentation.uiAutomation
         fun find(node: android.view.accessibility.AccessibilityNodeInfo?, predicate: (android.view.accessibility.AccessibilityNodeInfo) -> Boolean): android.view.accessibility.AccessibilityNodeInfo? {
             if (node == null) return null
@@ -87,9 +111,9 @@ class ReportExportRecreationTest {
         val restoration = StateRestorationTester(ui)
         restoration.setContent { CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) { FinanceTheme { ReportsScreen() } } }
         val exportLabel = app.getString(R.string.reports_export_csv)
-        ui.waitUntil(10000) { ui.onAllNodesWithText(exportLabel).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty() }
+        openExportMenu()
         ui.onAllNodes(isToggleable()).assertCountEquals(0)
-        ui.onNodeWithText(exportLabel).performScrollTo().performClick()
+        ui.onNodeWithText(exportLabel).performClick()
         ui.waitUntil(10000) { pendingCode != null }
         restoration.emulateSavedInstanceStateRestore()
         ui.onAllNodes(isToggleable()).assertCountEquals(0)

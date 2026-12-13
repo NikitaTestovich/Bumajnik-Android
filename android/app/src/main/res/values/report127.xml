@@ -1,0 +1,17 @@
+<resources>
+    <string name="report_total">Period total</string>
+    <string name="report_balance">Period balance</string>
+    <string name="report_categories_count">Categories: %1$d</string>
+    <string name="report_export">CSV</string>
+    <string name="report_export_options">Export CSV or XLSX</string>
+    <string name="report_zero">Income and expenses were both zero in this period.</string>
+    <string name="report_no_comparison">Previous period unavailable.</string>
+    <plurals name="report_all">
+        <item quantity="one">All transactions (%1$d)</item>
+        <item quantity="other">All %1$d transactions</item>
+    </plurals>
+    <plurals name="report_members">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+</resources>
