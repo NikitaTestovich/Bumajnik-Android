@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_protection_and_data">Защита и данные</string>
+    <string name="settings_security_summary">Код, биометрия и снимки экрана</string>
+    <string name="settings_backup_summary">Создание и восстановление</string>
+    <string name="settings_finances">Финансы</string>
+    <string name="settings_family_summary">Импорт CSV и общие расходы</string>
+    <string name="settings_application">Приложение</string>
+    <string name="profile_name_required">Введите ваше имя.</string>
+    <string name="profile_save_changes">Сохранить профиль</string>
+    <string name="profile_appearance">Оформление</string>
+    <string name="profile_theme">Тема</string>
+    <string name="profile_unsaved_title">Отменить изменения профиля?</string>
+    <string name="profile_discard">Не сохранять</string>
+    <string name="profile_keep_editing">Продолжить редактирование</string>
+</resources>
