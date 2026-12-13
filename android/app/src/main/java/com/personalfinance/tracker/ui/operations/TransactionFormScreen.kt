@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import com.personalfinance.tracker.ui.theme.FinanceButton as Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -168,7 +170,8 @@ fun TransactionFormScreen(
                             ?: stringResource(R.string.operation_select_category),
                         onValueChange = {},
                         readOnly = true,
-                        modifier = Modifier.menuAnchor().fillMaxWidth().testTag("expense_category"),
+                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                            .fillMaxWidth().testTag("expense_category"),
                         label = { Text(stringResource(R.string.operation_category)) },
                         leadingIcon = { selected?.let { com.personalfinance.tracker.ui.categories.CategoryIcon(it.iconKey) } },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },

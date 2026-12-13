@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.personalfinance.tracker.FinanceApplication
@@ -60,6 +61,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ReportsScreen() {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = remember { (context.applicationContext as FinanceApplication).container }
     val repository = container.financeRepository
     val profile by repository.observeProfile().collectAsState(initial = null)
@@ -101,7 +103,7 @@ fun ReportsScreen() {
                 spreadsheetResult = true
                 exportResult = if (requestRange != null)
                     exportManager.exportReport(requestRange, uri, spreadsheet = true)
-                else ExportResult(false, context.getString(R.string.reports_export_request_lost))
+                else ExportResult(false, resources.getString(R.string.reports_export_request_lost))
             }
         }
     }
@@ -117,7 +119,7 @@ fun ReportsScreen() {
                 spreadsheetResult = false
                 exportResult = if (requestRange != null)
                     exportManager.exportReport(requestRange, uri, CsvFormat.CURRENT)
-                else ExportResult(false, context.getString(R.string.reports_export_request_lost))
+                else ExportResult(false, resources.getString(R.string.reports_export_request_lost))
             }
         }
     }
@@ -233,7 +235,7 @@ fun ReportsScreen() {
                                 current.previousSummary?.let { previous ->
                                     Text(stringResource(R.string.reports_delta_balance,
                                         formatDeltaAmount(summary.balance.minorUnits, previous.balance.minorUnits, baseCurrency),
-                                        changePercent(summary.balance.minorUnits, previous.balance.minorUnits, context.getString(R.string.reports_new_value))))
+                                        changePercent(summary.balance.minorUnits, previous.balance.minorUnits, stringResource(R.string.reports_new_value))))
                                 }
                             }
                         }
@@ -268,10 +270,10 @@ fun ReportsScreen() {
                             }
                             Text(stringResource(R.string.reports_delta_income,
                                 formatDeltaAmount(summary.income.minorUnits, previous.income.minorUnits, baseCurrency),
-                                changePercent(summary.income.minorUnits, previous.income.minorUnits, context.getString(R.string.reports_new_value))))
+                                changePercent(summary.income.minorUnits, previous.income.minorUnits, stringResource(R.string.reports_new_value))))
                             Text(stringResource(R.string.reports_delta_expense,
                                 formatDeltaAmount(summary.expense.minorUnits, previous.expense.minorUnits, baseCurrency),
-                                changePercent(summary.expense.minorUnits, previous.expense.minorUnits, context.getString(R.string.reports_new_value))))
+                                changePercent(summary.expense.minorUnits, previous.expense.minorUnits, stringResource(R.string.reports_new_value))))
                         }
                     }
                 }

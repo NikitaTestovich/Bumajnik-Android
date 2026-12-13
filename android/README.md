@@ -1,5 +1,9 @@
 # Finance Tracker for Android
 
+## Version 1.26 — local candidate
+
+Version name 1.26, version code 11. Use Android SDK Platform 37.1 for both Android builds and CI. See [verification](../docs/testing-1.26.md).
+
 ## Version 1.25 — released December 2, 2026
 
 Version name 1.25, version code 10. Navigation and action icons are Android vectors tinted by the active theme. Balance accent tests check all seven theme palettes. See [verification](../docs/testing-1.25.md).
@@ -53,8 +57,8 @@ Data stays on the device; account setup and a network connection are not needed 
 
 Prerequisites:
 
-- JDK 21. Version 1.20 uses the Gradle 9.6.0 wrapper, Android Gradle Plugin 9.4.0 and KSP 2.3.6. Select JDK 21 explicitly for a reproducible build; Android Studio may use a separate runtime.
-- Android SDK with API 37 platform, compatible Android SDK Build-Tools, and Platform-Tools (`adb`). Install them with Android Studio's SDK Manager and accept SDK licenses. `compileSdk` and `targetSdk` are 37; Java/Kotlin bytecode targets 17.
+- JDK 21. Use the checked-in Gradle wrapper and the versions in `gradle/libs.versions.toml`.
+- Android SDK Platform 37.1 (`platforms;android-37.1`), compatible Android SDK Build-Tools and Platform-Tools (`adb`). Install them with Android Studio's SDK Manager. The app targets API 37 and Java/Kotlin bytecode level 17.
 - Internet access for the first Gradle/dependency download, or a populated local cache.
 
 Set your SDK path in an untracked `android/local.properties`, for example:

@@ -14,7 +14,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -204,7 +205,7 @@ private fun BaseCurrencyField(currency: String, onSelect: (String) -> Unit) {
             value = if (name == null) currency else stringResource(R.string.profile_currency_option, currency, name),
             onValueChange = {},
             readOnly = true,
-            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .testTag("profile_currency_picker"),
             label = { Text(stringResource(R.string.profile_currency)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
