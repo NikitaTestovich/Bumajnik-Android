@@ -51,6 +51,10 @@ The remaining 18 scenarios comprise 14 checks requiring a configured device cred
 
 The full candidate passed local build and regression checks within the coverage above. The Room-only checkpoint passed 185 JVM tests and compiled the Android tests. It did not receive a separate complete device run. A partial candidate with a previous Compose BOM or older build tools would require its own dependency resolution and regression tests.
 
+## Signed phone upgrade
+
+On December 13, 2026, the signed 1.26 release APK (code 11) passed Android signature verification. Its signer matched the signed 1.25 release. The Xiaomi test phone had the exact published 1.25 APK before the update. Installation with retention enabled succeeded and the original installation timestamp was preserved. The installed 1.26 APK, local candidate and APK inside the ZIP all matched SHA-256 aaee4608203503a756ecc13beb43189b259cb555db68b8dd7c6ba3a91dbb330f. MainActivity started successfully from a cold process. Confirmation of actual fingerprint entry and retained records on the physical phone is pending.
+
 ## Remaining release checks
 
-The [Kotlin compatibility table](https://kotlinlang.org/docs/gradle-configure-project.html) lists Gradle 9.8.1 and AGP 9.4.1 as the highest fully supported versions for Kotlin 2.5.0. This candidate uses newer versions. Windows results cannot establish Linux CI compatibility. Verify the signed upgrade on the test phone and review the Android results before publication.
+The [Kotlin compatibility table](https://kotlinlang.org/docs/gradle-configure-project.html) lists Gradle 9.8.1 and AGP 9.4.1 as the highest fully supported versions for Kotlin 2.5.0. This candidate uses newer versions. Windows results cannot establish Linux CI compatibility. Confirm fingerprint entry and retained records on the test phone before publication.
