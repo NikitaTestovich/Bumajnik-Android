@@ -1,8 +1,8 @@
 # Finance Tracker for Android
 
-## Version 1.26 — local candidate
+## Version 1.26 — released December 13, 2026
 
-Version name 1.26, version code 11. Use Android SDK Platform 37.1 for both Android builds and CI. See [verification](../docs/testing-1.26.md).
+Version name 1.26, version code 11. The [signed release](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.26) contains `finance-tracker-vc11.apk`. Use Android SDK Platform 37.1 for both Android builds and CI. See [verification](../docs/testing-1.26.md).
 
 ## Version 1.25 — released December 2, 2026
 

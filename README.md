@@ -1,12 +1,12 @@
 # Finance Tracker for Android
 
-## Version 1.26 — local candidate
+## Version 1.26 — released December 13, 2026
 
-The next maintenance update refreshes Android libraries and build tools. See [local checks and open issues](docs/testing-1.26.md). The latest published version is 1.25.
+[Download Bumajnik 1.26 for Android](https://github.com/NikitaTestovich/Bumajnik-Android/releases/download/v1.26/finance-tracker-vc11.apk) · [Release notes](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.26) · [Test results](docs/testing-1.26.md)
+
+This maintenance release updates Android libraries, adapts the currency and category menus to Material 3 and refreshes report messages when you switch languages. To keep your data, install the update over your current version.
 
 ## Version 1.25 — released December 2, 2026
-
-[Download Bumajnik 1.25](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.25).
 
 Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. Each of the seven existing themes supplies the accent for balance cards and the colours for charts. Vector icons identify navigation, filters and frequent actions alongside their text labels. See [verification](docs/testing-1.25.md).
 

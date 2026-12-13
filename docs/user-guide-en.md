@@ -1,8 +1,8 @@
 # Finance Tracker — user guide
 
-## Version 1.26 — local testing
+## Version 1.26 — released December 13, 2026
 
-For an in-place update, install a build signed with the same key over your existing installation. Keep the app installed to retain your records. After updating, check the all-time balance on Home, your family report and the selected theme under Settings → Profile. If you use biometric unlock, keep your app code available as a fallback.
+Check for updates in Settings while online, or download `finance-tracker-vc11.apk` from the [1.26 release](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.26) and install it over the current version. Keep the app installed to retain your records. After updating, check the all-time balance on Home, your family report and the selected theme under Settings → Profile. If you use biometric unlock, keep your app code available as a fallback.
 
 ## Version 1.25 — released December 2, 2026
 
