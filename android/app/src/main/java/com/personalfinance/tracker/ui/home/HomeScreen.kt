@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.personalfinance.tracker.ui.theme.FinanceButton as Button
@@ -53,13 +50,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.personalfinance.tracker.FinanceApplication
 import com.personalfinance.tracker.R
-import com.personalfinance.tracker.domain.model.TransactionType
 import com.personalfinance.tracker.domain.time.FinanceDateFormat
 import com.personalfinance.tracker.domain.money.ExchangeRateService
 import com.personalfinance.tracker.domain.summary.SummaryService
 import com.personalfinance.tracker.ui.summary.ExchangeRatePromptDialog
 import com.personalfinance.tracker.ui.theme.financeColors
-import java.math.BigDecimal
+import com.personalfinance.tracker.ui.common.formatMoney
 import kotlinx.coroutines.launch
 import com.personalfinance.tracker.domain.goal.GoalProgress
 
@@ -123,15 +119,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            OutlinedButton(
-                onClick = { customizing = true },
-                modifier = Modifier.fillMaxWidth().testTag("home_customize"),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FinanceIcon(R.drawable.ic_finance_settings, Modifier.size(20.dp))
-                    Text(stringResource(R.string.home_customize))
-                }
-            }
+            MonthHeader(range.start) { customizing = true }
             if (layout.none { it.visible }) Text(stringResource(R.string.home_all_hidden))
             val current = state
             val summary = current?.summary
@@ -140,7 +128,9 @@ fun HomeScreen(
             Column(Modifier.fillMaxWidth(if (setting.id in pairedBlocks) .48f else 1f).testTag("home_block_${setting.id.key}")) {
             when (setting.id) {
             HomeBlock.SUMMARY -> {
-            if (current == null || summary == null) {
+            if (current == null) {
+                androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else if (summary == null) {
                 Text(
                     stringResource(R.string.home_need_rates, baseCurrency),
                     color = MaterialTheme.colorScheme.error,
@@ -159,26 +149,27 @@ fun HomeScreen(
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.home_balance), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            formatSignedBalance(summary.balance.minorUnits, summary.balance.currencyCode),
+                            formatMoney(summary.balance.minorUnits, summary.balance.currencyCode, signed = true),
                             modifier = Modifier.testTag("home_month_balance"),
-                            style = MaterialTheme.typography.displaySmall,
+                            style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
                             color = accent.amount(summary.balance.minorUnits),
                         )
+                        SpendingMeter(summary.income.minorUnits, summary.expense.minorUnits, baseCurrency)
                         BalanceAmountRow(
                             R.drawable.ic_finance_income,
                             stringResource(R.string.home_income),
-                            formatAmount(summary.income.minorUnits, summary.income.currencyCode),
+                            formatMoney(summary.income.minorUnits, summary.income.currencyCode),
                         )
                         BalanceAmountRow(
                             R.drawable.ic_finance_expense,
                             stringResource(R.string.home_expenses),
-                            formatAmount(summary.expense.minorUnits, summary.expense.currencyCode),
+                            formatMoney(summary.expense.minorUnits, summary.expense.currencyCode),
                         )
                         HorizontalDivider(Modifier.padding(vertical = 2.dp), color = accent.foreground.copy(alpha = 0.45f))
-                        Text(stringResource(R.string.home_total_balance), style = MaterialTheme.typography.titleMedium)
 
                         val total = current.allTimeBalance
                         if (total == null) {
+                            Text(stringResource(R.string.home_total_balance), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.home_total_needs_rates), color = accent.foreground)
                             Button(
                                 onClick = { showRateDialog = true },
@@ -188,9 +179,14 @@ fun HomeScreen(
                                 ),
                             ) { Text(stringResource(R.string.exchange_rate_open)) }
                         } else {
-                            Text(formatSignedBalance(total.minorUnits, total.currencyCode), modifier = Modifier.testTag("home_total_balance"), style = MaterialTheme.typography.headlineSmall,
-                                color = accent.amount(total.minorUnits),
-                            )
+                            val amount = formatMoney(total.minorUnits, total.currencyCode, signed = true)
+                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                itemVerticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.home_total_balance), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleMedium)
+                                Text(amount, modifier = Modifier.testTag("home_total_balance"),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                                    color = accent.amount(total.minorUnits))
+                            }
                             if (current.allTimeUsesConversion) Text(stringResource(R.string.home_total_rate_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = accent.foreground)
@@ -201,26 +197,15 @@ fun HomeScreen(
 
             }
             HomeBlock.QUICK_ACTIONS -> {
-            Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = onAddExpense, modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 64.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = if(theme.id == 8) financeColors.latest else MaterialTheme.colorScheme.primary, contentColor = if(theme.id == 8) financeColors.latestInk else MaterialTheme.colorScheme.onPrimary)) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        FinanceIcon(R.drawable.ic_finance_remove, Modifier.size(20.dp))
-                        Text(stringResource(R.string.home_add_expense), textAlign = TextAlign.Center)
-                    }
-                }
-                Button(onClick = onAddIncome, modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 64.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = if(theme.id == 8) financeColors.latest else MaterialTheme.colorScheme.primary, contentColor = if(theme.id == 8) financeColors.latestInk else MaterialTheme.colorScheme.onPrimary)) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        FinanceIcon(R.drawable.ic_finance_add, Modifier.size(20.dp))
-                        Text(stringResource(R.string.home_add_income), textAlign = TextAlign.Center)
-                    }
-                }
-            }
-
+                QuickActions(onAddExpense, onAddIncome)
             }
             HomeBlock.GOAL -> {
             Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = financeColors.goal, contentColor = financeColors.goalInk)) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.home_goal), style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FinanceIcon(R.drawable.ic_finance_goal, Modifier.size(22.dp))
+                        Text(stringResource(R.string.home_goal), style = MaterialTheme.typography.titleMedium)
+                    }
                     val currentGoal = current?.goal
                     if (currentGoal == null) {
                         Text(stringResource(R.string.home_no_goal))
@@ -231,8 +216,8 @@ fun HomeScreen(
                         Text(
                             stringResource(
                                 R.string.goal_progress,
-                                formatAmount(currentGoal.saved.minorUnits, currentGoal.saved.currencyCode),
-                                formatAmount(currentGoal.target.minorUnits, currentGoal.target.currencyCode),
+                                formatMoney(currentGoal.saved.minorUnits, currentGoal.saved.currencyCode),
+                                formatMoney(currentGoal.target.minorUnits, currentGoal.target.currencyCode),
                             ),
                         )
                         Text(progressLabel, style = MaterialTheme.typography.labelLarge, color = financeColors.goalInk)
@@ -243,12 +228,9 @@ fun HomeScreen(
                             trackColor = financeColors.goalInk.copy(alpha = 0.12f),
                         )
                     }
-                    OutlinedButton(onClick = onOpenGoal, modifier = Modifier.fillMaxWidth(), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = financeColors.goalInk)) {
-                        Text(stringResource(R.string.goal_open))
-                    }
+                    HomeLink(stringResource(if (currentGoal == null) R.string.home_set_goal else R.string.goal_open), onOpenGoal)
                 }
             }
-
             }
             HomeBlock.LATEST -> {
             Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = financeColors.latest, contentColor = financeColors.latestInk)) {
@@ -258,25 +240,19 @@ fun HomeScreen(
                     if (latest == null) {
                         Text(stringResource(R.string.operation_empty))
                     } else {
-                        val title = if (latest.type == TransactionType.INCOME) {
-                            stringResource(R.string.home_income)
-                        } else {
-                            stringResource(R.string.home_expenses)
-                        }
-                        Text("$title • ${FinanceDateFormat.format(latest.date)}")
-                        Text(formatAmount(latest.money.minorUnits, latest.money.currencyCode))
-                        if (latest.type == TransactionType.INCOME && latest.comment.isNotBlank()) Text(latest.comment)
+                        LatestEntry(latest, categories.firstOrNull { it.id == latest.categoryId }, profile?.languageTag ?: "en")
                     }
+                    HorizontalDivider(color = financeColors.latestInk.copy(alpha = 0.18f))
+                    HomeLink(stringResource(R.string.home_all_operations), onAllOperations)
                 }
             }
-
             }
             HomeBlock.EXPENSES -> MonthlyExpensesWidget(current?.expenses.orEmpty(), baseCurrency, profile?.languageTag ?: "en", current == null || current.missingCurrencies.isNotEmpty(), { showRateDialog = true })
             }
             }
             }
             }
-            OutlinedButton(onClick = onAllOperations, modifier = Modifier.fillMaxWidth()) {
+            if (visibleLayout.none { it.id == HomeBlock.LATEST }) OutlinedButton(onClick = onAllOperations, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.home_all_operations))
             }
         }
@@ -301,24 +277,11 @@ fun HomeScreen(
     }
 }
 
-private fun formatAmount(minorUnits: Long, currencyCode: String): String =
-    "${BigDecimal.valueOf(minorUnits, 2).setScale(2).toPlainString()} $currencyCode"
-
-private fun formatSignedBalance(minorUnits: Long, currencyCode: String): String {
-    val sign = when {
-        minorUnits > 0 -> "+"
-        minorUnits < 0 -> "−"
-        else -> ""
-    }
-    val amount = BigDecimal.valueOf(minorUnits, 2).abs().setScale(2).toPlainString()
-    return "$sign$amount $currencyCode"
-}
-
 @Composable
 private fun BalanceAmountRow(@androidx.annotation.DrawableRes icon: Int, label: String, amount: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         FinanceIcon(icon, Modifier.size(18.dp))
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Text(amount, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.End)
+        Text(amount, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"), textAlign = TextAlign.End)
     }
 }

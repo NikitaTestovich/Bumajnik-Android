@@ -34,7 +34,8 @@ import androidx.compose.foundation.text.BasicText
 import com.personalfinance.tracker.ui.categories.CategoryIcon
 import com.personalfinance.tracker.ui.charts.ExpenseSlice
 import com.personalfinance.tracker.ui.charts.chartColorIndices
-import java.math.BigDecimal
+import com.personalfinance.tracker.ui.common.moneyText
+import java.util.Locale
 import kotlin.math.*
 
 @Composable
@@ -52,7 +53,8 @@ fun MonthlyExpensesWidget(slices: List<ExpenseSlice>, currency: String, language
     LaunchedEffect(slices) { if (hasSelection && slices.none { it.categoryId == selected }) hasSelection = false }
     val chosen = if (hasSelection) slices.find { it.categoryId == selected } else null
     val total = slices.fold(0L) { acc, item -> Math.addExact(acc, item.minorUnits) }
-    fun amount(value: Long) = "${BigDecimal.valueOf(value, 2).toPlainString()} $currency"
+    val locale = Locale.forLanguageTag(languageTag)
+    fun amount(value: Long) = moneyText(value, locale, currency)
     Card(Modifier.fillMaxWidth().testTag("monthly_expenses")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(heading, style = MaterialTheme.typography.titleLarge)

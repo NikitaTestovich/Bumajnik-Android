@@ -69,7 +69,8 @@ class FixtureScreenshotsTest {
             ui.waitUntil(15000) { runBlocking { repo.observeTransactions(null).first().size == 420 } }
             save("operations-v3.png")
             ui.runOnIdle { screen.intValue = 1 }
-            ui.waitUntil(15000) { ui.onAllNodesWithText(app.getString(R.string.reports_apply)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+            ui.waitUntil(15000) { ui.onAllNodes(hasTestTag("report_period_toggle") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+            ui.onNodeWithTag("report_period_toggle").performScrollTo().performClick()
             ui.onNode(hasText(app.getString(R.string.reports_from)) and hasSetTextAction()).performTextReplacement("01-07-2026")
             ui.onNode(hasText(app.getString(R.string.reports_to)) and hasSetTextAction()).performTextReplacement("30-09-2026")
             ui.onNodeWithText(app.getString(R.string.reports_apply)).performClick()
@@ -77,7 +78,9 @@ class FixtureScreenshotsTest {
             ui.onAllNodes(hasContentDescription("Продукты", substring = true)).onFirst().performScrollTo().assertIsDisplayed()
             save("personal-report-v3.png")
             ui.onAllNodes(hasContentDescription("Продукты", substring = true)).onFirst().performClick()
-            ui.onAllNodesWithText("Покупка 11, \"пример\"").onFirst().performScrollTo().assertIsDisplayed()
+            ui.onNodeWithTag("report_show_all").performScrollTo().assertIsDisplayed().performClick()
+            ui.onNodeWithTag("report_all_expenses").performScrollToNode(hasText("Покупка 11, \"пример\""))
+            ui.onNodeWithText("Покупка 11, \"пример\"").assertIsDisplayed()
             save("personal-expanded-120.png")
             ui.runOnIdle { screen.intValue = 2 }
             ui.waitUntil(15000) { ui.onAllNodesWithText(app.getString(R.string.family_apply)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
@@ -89,7 +92,9 @@ class FixtureScreenshotsTest {
             ui.onAllNodes(hasContentDescription("Продукты", substring = true)).onFirst().performScrollTo().assertIsDisplayed()
             save("family-report-v3.png")
             ui.onAllNodes(hasContentDescription("Продукты", substring = true)).onFirst().performClick()
-            ui.onAllNodesWithText("Покупка 11, \"пример\"").onFirst().performScrollTo().assertIsDisplayed()
+            ui.onNodeWithTag("report_show_all").performScrollTo().assertIsDisplayed().performClick()
+            ui.onNodeWithTag("report_all_expenses").performScrollToNode(hasText("Покупка 11, \"пример\""))
+            ui.onNodeWithText("Покупка 11, \"пример\"").assertIsDisplayed()
             save("family-expanded-120.png")
         } finally { app.container.database.clearAllTables() }
     }

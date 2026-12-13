@@ -80,15 +80,17 @@ class ThemeRealScreensTest {
       if(selected.id in listOf(6,8) && fontScale==1f) assertEquals(goal.top,latest.top,2f)
       else assertTrue(latest.top>=goal.bottom)
      } else ui.onNodeWithTag("home_block_latest").performScrollTo().assertIsDisplayed()
-     ui.onNodeWithText(app.getString(R.string.goal_open)).performScrollTo().performClick()
+     ui.onNode(hasText(app.getString(R.string.goal_open)) or hasText(app.getString(R.string.home_set_goal))).performScrollTo().performClick()
      ui.runOnIdle { screen.intValue=1 }
-     ui.onNodeWithText(app.getString(R.string.profile_save)).performScrollTo().assertIsEnabled()
+     ui.onNodeWithText(app.getString(R.string.profile_save_changes)).performScrollTo().assertIsEnabled()
      assertSurface(selected)
      ui.runOnIdle { screen.intValue=2 }
      ui.onNodeWithTag("expense_category").performScrollTo().assertIsDisplayed().performClick()
      androidx.test.espresso.Espresso.pressBack()
      assertSurface(selected)
      ui.runOnIdle { screen.intValue=3 }
+     ui.waitUntil(15000) { ui.onAllNodes(hasTestTag("report_period_toggle") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+     ui.onNodeWithTag("report_period_toggle").performScrollTo().performClick()
      ui.onNodeWithText(app.getString(R.string.reports_apply)).performScrollTo().assertIsDisplayed().performClick()
      assertSurface(selected)
      ui.runOnIdle { screen.intValue=4 }

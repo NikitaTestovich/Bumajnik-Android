@@ -1,0 +1,7 @@
+<resources>
+    <string name="latest_income">Доход</string>
+    <string name="latest_expense">Расход</string>
+    <string name="home_spent">Потрачено %1$s %% дохода</string>
+    <string name="home_overspent">Потрачено %1$s %% дохода. Перерасход — %2$s.</string>
+    <string name="home_set_goal">Задать цель</string>
+</resources>

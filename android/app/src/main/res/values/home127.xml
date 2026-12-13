@@ -1,0 +1,7 @@
+<resources>
+    <string name="latest_income">Income</string>
+    <string name="latest_expense">Expense</string>
+    <string name="home_spent">Spent %1$s%% of income</string>
+    <string name="home_overspent">Spent %1$s%% of income. Over by %2$s.</string>
+    <string name="home_set_goal">Set a goal</string>
+</resources>
