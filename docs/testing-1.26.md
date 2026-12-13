@@ -1,10 +1,10 @@
 # Version 1.26 verification
 
-Local candidate, version code 11, based on main at f5a01fd. The published baseline is 1.25 (code 10). These results cover local builds on Windows with JDK 21.
+[Bumajnik 1.26](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.26) was released on December 13, 2026 (version code 11). The upgrade baseline was the published 1.25 (code 10). Local builds used Windows and JDK 21.
 
 ## Changes evaluated
 
-| Component | 1.25 | 1.26 candidate |
+| Component | 1.25 | 1.26 |
 | --- | --- | --- |
 | Room runtime and compiler | 2.8.1 | 2.8.5 |
 | Core | 1.17.0 | 1.19.1 |
@@ -55,6 +55,12 @@ The full candidate passed local build and regression checks within the coverage 
 
 On December 13, 2026, the signed 1.26 release APK (code 11) passed Android signature verification. Its signer matched the signed 1.25 release. The Xiaomi test phone had the exact published 1.25 APK before the update. Installation with retention enabled succeeded and the original installation timestamp was preserved. The installed 1.26 APK, local candidate and APK inside the ZIP all matched SHA-256 aaee4608203503a756ecc13beb43189b259cb555db68b8dd7c6ba3a91dbb330f. MainActivity started successfully from a cold process. After configuring biometric login on 1.26, the owner confirmed that opening the app automatically prompted for a fingerprint and a valid fingerprint unlocked the app. Previously entered data remained visible in reports and monthly totals. The device check covers entry after setup. Retention of a previously enabled biometric preference was tested separately on the emulator.
 
-## Remaining release checks
+## Release verification
 
-The [Kotlin compatibility table](https://kotlinlang.org/docs/gradle-configure-project.html) lists Gradle 9.8.1 and AGP 9.4.1 as the highest fully supported versions for Kotlin 2.5.0. This candidate uses newer versions. Windows results cannot establish Linux CI compatibility. Run the PR checks on GitHub and review the remaining automated coverage gaps before publication.
+All three checks on [PR #10](https://github.com/NikitaTestovich/Bumajnik-Android/pull/10) passed (`build-and-test`, `windows-biometric-driver`, `android-smoke`). The merge commit `db20641` and the PR head `2f3aba7` have identical Git trees. The workflow ran on the PR only. The release tag `v1.26` points to `db20641`.
+
+GitHub marked the release as Latest. An anonymous download of `finance-tracker-vc11.apk` returned 11,366,533 bytes. Its SHA-256 matched the signed phone build and the digest displayed by GitHub. The GitHub API rate limit prevented a separate check of the updater's latest-release response from the verification host. The phone test used a local signed APK.
+
+## Toolchain compatibility
+
+The [Kotlin compatibility table](https://kotlinlang.org/docs/gradle-configure-project.html) lists Gradle 9.8.1 and AGP 9.4.1 as the highest fully supported versions for Kotlin 2.5.0. Version 1.26 uses Gradle 9.9.4 and AGP 9.5.3. Local Windows and GitHub Linux checks passed with this combination. The device-specific and historical test limitations above still apply.

@@ -1,10 +1,11 @@
 # Changelog
 
-## 1.26 — unreleased
+## 1.26 — released December 13, 2026
 
-- Refresh Room, AndroidX, Compose, Material 3, navigation and biometric authentication dependencies.
-- Replace redundant KTX dependencies with the modules that now provide their APIs.
-- Compile against SDK 37.1 and use the same platform in Android PR jobs. Keep minimum API 26 and target API 37.
+- Adapted the currency and category menus to Material 3 and updated report messages to follow language changes.
+- Refreshed Room, AndroidX, Compose, Material 3, navigation and biometric authentication dependencies.
+- Replaced redundant KTX dependencies with the modules that now provide their APIs.
+- Updated the compile SDK to 37.1 locally and in CI. The minimum API remains 26 and the target API remains 37.
 
 ## 1.25 — released December 2, 2026
 
