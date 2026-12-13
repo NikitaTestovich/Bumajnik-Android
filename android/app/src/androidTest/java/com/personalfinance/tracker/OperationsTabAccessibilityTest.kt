@@ -56,8 +56,13 @@ class OperationsTabAccessibilityTest(private val themeId: Int, private val langu
   labels.forEach { label ->
    ui.onNodeWithText(label).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertHeightIsAtLeast(48.dp)
   }
+  ui.onNodeWithTag("operation_search_toggle")
+   .assertContentDescriptionEquals(localized.getString(R.string.operation_search_open))
+   .assertHasClickAction().assertHeightIsAtLeast(48.dp)
+  ui.onNodeWithTag("operation_add_button").assertTextContains(localized.getString(R.string.home_add_expense))
   ui.onNodeWithText(labels[0]).assertIsSelected()
   ui.onNodeWithText(labels[1]).assertIsNotSelected().performClick().assertIsSelected()
+  ui.onNodeWithTag("operation_add_button").assertTextContains(localized.getString(R.string.home_add_income))
   ui.onNodeWithText(labels[0]).assertIsNotSelected().performClick().assertIsSelected()
   ui.onNodeWithText(labels[1]).assertIsNotSelected()
   val bounds = labels.map { ui.onNodeWithText(it).assertHasClickAction().assertIsDisplayed().fetchSemanticsNode().boundsInRoot }

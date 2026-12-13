@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="operation_search_clear">Очистить поиск</string>
+    <string name="operation_expense_label">Расход</string>
+    <string name="operation_income_label">Доход</string>
+    <string name="operation_row_actions">Действия для операции %1$s, %2$s, %3$s %4$s</string>
+    <string name="operation_saving">Сохранение…</string>
+    <string name="operation_error_save">Не удалось сохранить операцию. Попробуйте ещё раз.</string>
+</resources>

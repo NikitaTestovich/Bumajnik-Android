@@ -1,6 +1,9 @@
 package com.personalfinance.tracker
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import com.personalfinance.tracker.domain.time.FinanceDateFormat
+import java.time.LocalDate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -29,6 +32,46 @@ class IncomeCommentAcceptanceTest {
         app.container.financeRepository.saveProfile(UserProfile("Comment Demo", "en", "USD", true))
     }
     @After fun cleanup() { if (prepared) app.container.database.clearAllTables() }
+
+    @Test fun validationMovesFocusToTheFirstInvalidFieldAndAllowsCorrection() {
+        var saved = false
+        ui.setContent { FinanceTheme { TransactionFormScreen(null, TransactionType.INCOME, { saved = true }, {}) } }
+        fun waitForTag(tag: String) = ui.waitUntil(10000) {
+            ui.onAllNodesWithTag(tag).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        }
+        fun submit() = ui.onNodeWithTag("transaction_save").performScrollTo().performClick()
+        fun assertError(tag: String, message: Int) {
+            val text = app.getString(message)
+            ui.onNodeWithTag(tag).assertIsFocused().assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, text))
+            ui.onNodeWithText(text).assertExists()
+        }
+
+        waitForTag("transaction_date")
+        val date = ui.onNodeWithTag("transaction_date")
+        val today = FinanceDateFormat.format(LocalDate.now())
+        date.assertTextContains(today)
+        date.performTextReplacement("31-02-2026")
+        submit()
+        assertError("transaction_date", R.string.operation_error_date)
+
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        ui.onNodeWithContentDescription(app.getString(R.string.date_picker_open)).performClick()
+        ui.onNodeWithText(app.getString(R.string.date_picker_confirm)).performClick()
+        date.assertTextContains(today)
+        submit()
+        assertError("transaction_amount", R.string.operation_error_amount)
+
+        ui.onNodeWithTag("transaction_amount").performTextReplacement("12,50")
+        ui.onNodeWithTag("income_comment").performScrollTo().performTextReplacement("x".repeat(151))
+        submit()
+        assertError("income_comment", R.string.operation_error_comment)
+        ui.onNodeWithTag("income_comment").performTextReplacement("Corrected")
+        submit()
+        ui.waitUntil(10000) { saved }
+        val record = runBlocking { app.container.financeRepository.observeTransactions(null).first().single() }
+        assertEquals(1250L, record.money.minorUnits)
+        assertEquals("Corrected", record.comment)
+    }
 
     @Test fun enterEditAndReopenIncomeComment() {
         var saved = false

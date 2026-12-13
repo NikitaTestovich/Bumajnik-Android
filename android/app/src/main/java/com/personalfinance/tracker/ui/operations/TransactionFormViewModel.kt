@@ -11,9 +11,13 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
 
-enum class TransactionSaveResult { Saved, CategoryRequired, InvalidDate, InvalidAmount, InvalidCurrency, InvalidComment, NotFound }
+enum class TransactionSaveResult {
+    Saved, CategoryRequired, InvalidDate, InvalidAmount, InvalidCurrency, InvalidComment, NotFound, InProgress, WriteFailed,
+}
 
 data class TransactionDraft(
     val id: String?,
@@ -27,6 +31,8 @@ data class TransactionDraft(
 )
 
 class TransactionFormViewModel(private val repository: FinanceRepository) {
+    private val saveLock = Mutex()
+
     suspend fun load(
         transactionId: String?,
         type: TransactionType,
@@ -69,41 +75,55 @@ class TransactionFormViewModel(private val repository: FinanceRepository) {
         categoryId: String?,
         comment: String = "",
     ): TransactionSaveResult {
-        if (!IncomeComment.isValid(comment)) return TransactionSaveResult.InvalidComment
-        if (type == TransactionType.EXPENSE && categoryId.isNullOrBlank()) {
-            return TransactionSaveResult.CategoryRequired
+        if (!saveLock.tryLock()) return TransactionSaveResult.InProgress
+        return try {
+            saveDraft(TransactionDraft(transactionId, owner, type, dateText, amountText, currencyCode, categoryId, comment))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            TransactionSaveResult.WriteFailed
+        } finally {
+            saveLock.unlock()
         }
-        val date = FinanceDateFormat.parse(dateText)
+    }
+
+    private suspend fun saveDraft(draft: TransactionDraft): TransactionSaveResult {
+        val date = FinanceDateFormat.parse(draft.dateText)
             ?: return TransactionSaveResult.InvalidDate
         val minorUnits = runCatching {
-            BigDecimal(amountText.trim().replace(',', '.'))
+            BigDecimal(draft.amountText.trim().replace(',', '.'))
                 .setScale(2, RoundingMode.UNNECESSARY)
                 .movePointRight(2)
                 .longValueExact()
         }.getOrNull()?.takeIf { it > 0 } ?: return TransactionSaveResult.InvalidAmount
 
-        val existing = transactionId?.let { id ->
+        if (!IncomeComment.isValid(draft.comment)) return TransactionSaveResult.InvalidComment
+        if (draft.type == TransactionType.EXPENSE && draft.categoryId.isNullOrBlank()) {
+            return TransactionSaveResult.CategoryRequired
+        }
+
+        val existing = draft.id?.let { id ->
             repository.observeTransactions(null).first().firstOrNull { it.id == id }
                 ?: return TransactionSaveResult.NotFound
         }
-        if (type == TransactionType.EXPENSE) {
-            val category = repository.observeCategories().first().firstOrNull { it.id == categoryId }
+        if (draft.type == TransactionType.EXPENSE) {
+            val category = repository.observeCategories().first().firstOrNull { it.id == draft.categoryId }
                 ?: return TransactionSaveResult.CategoryRequired
             if (category.isArchived && existing?.categoryId != category.id) return TransactionSaveResult.CategoryRequired
         }
         // Existing entries keep the currency they were recorded in, even if the
         // profile's main currency changed. New entries use the profile currency.
-        val savedCurrencyCode = existing?.money?.currencyCode ?: currencyCode
+        val savedCurrencyCode = existing?.money?.currencyCode ?: draft.currencyCode
         if (savedCurrencyCode !in SupportedCurrencies.codes) return TransactionSaveResult.InvalidCurrency
         repository.saveTransaction(
             FinanceTransaction(
                 id = existing?.id ?: UUID.randomUUID().toString(),
-                owner = owner,
-                type = type,
+                owner = draft.owner,
+                type = draft.type,
                 date = date,
                 money = Money(minorUnits, savedCurrencyCode),
-                categoryId = if (type == TransactionType.EXPENSE) categoryId else null,
-                comment = comment,
+                categoryId = if (draft.type == TransactionType.EXPENSE) draft.categoryId else null,
+                comment = draft.comment,
             ),
         )
         return TransactionSaveResult.Saved
