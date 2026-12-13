@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,7 @@ import kotlin.coroutines.coroutineContext
 @Composable
 fun FamilyScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = remember { (context.applicationContext as FinanceApplication).container }
     val profile by container.financeRepository.observeProfile().collectAsState(initial = null)
     val categories by container.financeRepository.observeCategories().collectAsState(initial = emptyList())
@@ -122,7 +124,7 @@ fun FamilyScreen(onBack: () -> Unit) {
                 val missing = parsed.sourceCurrencies - baseCurrency
                 if (missing.isEmpty()) {
                     finishImport(parsed, baseCurrency, emptyMap(), manager) { result ->
-                        importMessage = context.getString(R.string.family_import_done, result.addedCount, result.duplicateCount)
+                        importMessage = resources.getString(R.string.family_import_done, result.addedCount, result.duplicateCount)
                         importError = result.errors.takeIf { it.isNotEmpty() }?.joinToString()
                     }
                 } else rateDialogMode = RateDialogMode.Import(missing)
@@ -131,7 +133,7 @@ fun FamilyScreen(onBack: () -> Unit) {
             } catch (error: FamilyCsvValidationException) {
                 importError = error.validationErrors.joinToString("\n")
             } catch (error: Exception) {
-                importError = context.getString(R.string.family_import_read_failed)
+                importError = resources.getString(R.string.family_import_read_failed)
             }
             }
         }
@@ -291,7 +293,7 @@ fun FamilyScreen(onBack: () -> Unit) {
                 TextButton(onClick = {
                     scope.launch {
                         container.familyRepository.deleteImportedRecordsForOwner(owner)
-                        importMessage = context.getString(R.string.family_clear_done, owner)
+                        importMessage = resources.getString(R.string.family_clear_done, owner)
                         ownerToClear = null
                     }
                 }) { Text(stringResource(R.string.family_clear_confirm)) }
@@ -311,7 +313,7 @@ fun FamilyScreen(onBack: () -> Unit) {
                 val selected = preview
                 if (selected != null) scope.launch {
                     finishImport(selected, baseCurrency, entered, manager) { result ->
-                        importMessage = context.getString(R.string.family_import_done, result.addedCount, result.duplicateCount)
+                        importMessage = resources.getString(R.string.family_import_done, result.addedCount, result.duplicateCount)
                         importError = result.errors.takeIf { it.isNotEmpty() }?.joinToString()
                     }
                 }

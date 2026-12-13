@@ -1,5 +1,9 @@
 # Finance Tracker for Android
 
+## Version 1.26 — local candidate
+
+The next maintenance update refreshes Android libraries and build tools. See [local checks and open issues](docs/testing-1.26.md). The latest published version is 1.25.
+
 ## Version 1.25 — released December 2, 2026
 
 [Download Bumajnik 1.25](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.25).

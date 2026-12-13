@@ -1,5 +1,9 @@
 # Finance Tracker — current product specification
 
+## Version 1.26 — local candidate
+
+This maintenance change updates Android dependencies and build tools. The application ID stays `com.personalfinance.tracker`, database schema stays at 3 and the minimum Android API is 26. An in-place 1.25 → 1.26 update must retain personal and family entries, rates, savings, profile, category icons, theme, Home layout, Operations selection and lock settings. See [verification](testing-1.26.md).
+
 ## Version 1.25 — released December 2, 2026
 
 Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. The seven existing themes supply the balance-card accents, icon tints and chart palettes. Labels, signed balances and category percentages convey meaning alongside colour. See the [detailed design](specs/version-1.25.md).

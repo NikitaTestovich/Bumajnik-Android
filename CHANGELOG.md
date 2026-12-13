@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.26 — unreleased
+
+- Refresh Room, AndroidX, Compose, Material 3, navigation and biometric authentication dependencies.
+- Replace redundant KTX dependencies with the modules that now provide their APIs.
+- Compile against SDK 37.1 and use the same platform in Android PR jobs. Keep minimum API 26 and target API 37.
+
 ## 1.25 — released December 2, 2026
 
 Home groups the monthly balance, income and expenses above a separate all-time balance. Operations align the date and amount, with the category and comment below. In personal reports, the balance and its change appear before the comparison bars. Personal and family reports show a category ring and labelled disclosure rows with amounts and shares. Balance cards use each theme’s accent. Vector icons identify navigation, add actions, search, filters, calendars and category disclosure.
