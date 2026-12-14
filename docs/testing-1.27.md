@@ -12,6 +12,13 @@ Local candidate, version code 12. Baseline 1.26 (11). The package remains `com.p
 - Both resource sets have 322 translatable string/plural keys. Key names and format argument signatures match. All quantity variants of the two new plurals include the count. The 11 synthetic screenshot files and links were checked.
 - Seed and verify phases of `Upgrade117To120Test` exercised a debug-signed 1.26 → 1.27 update with the biometric preference enabled. The check covered the profile, stored amount, category icon, savings, family import, exchange rate, theme, selected tab, widget layout, icon labels and app-code unlock. This verifies preference retention. A real fingerprint remains a device check.
 
+## Final local reruns · 14 December 2026
+
+- The onboarding test helper now waits for keyboard dismissal and an enabled, visible Continue button before tapping. The previously timed-out report journey passed in isolation and in the completed 39/39 rerun of FinanceTrackerAcceptanceTest and ReportExpenseDetailTest. The interrupted partial rerun is excluded.
+- At 320 dp and 200% font scale, the initial screen suite failed an assertion that assumed a single row at every font size. The test now separately verifies the standard row and the large-text order of date, amount and comment. The corrected suite passed 10/10. The earlier 360 dp at 130% and approximately 412 dp at 100% runs passed 9/9 each. The emulator display settings were restored.
+- Across the full suite and the targeted runs, 162 of 180 distinct scenarios passed, including the three restart cases, the seeded upgrade and one added layout case. No observed failures remain unresolved. The 18 unexecuted cases require dedicated device credentials or fingerprint automation (14), a different signer (2), or historical 1.1 and 1.15 installations (2). The physical unlock check does not replace those cases.
+- Final static branch review found no blocking issues. Only tests and documentation changed after the signed build. No GitHub run is claimed here.
+
 ## Screen review
 
 | View | Synthetic data and observations |
