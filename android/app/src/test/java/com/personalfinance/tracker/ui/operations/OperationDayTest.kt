@@ -12,6 +12,15 @@ class OperationDayTest {
     private fun expense(id: String, amount: Long, currency: String = "BYN", date: LocalDate = this.date) =
         FinanceTransaction(id, "Demo", TransactionType.EXPENSE, date, Money(amount, currency), "groceries", id)
 
+    @Test fun historyIndexAccountsForFilteredDaysAndOptionalSearch() {
+        val days = operationDays(listOf(expense("a", 100), expense("b", 200),
+            expense("c", 300, date = date.minusDays(1))))
+        assertEquals(2, days.historyIndex("a", false))
+        assertEquals(4, days.historyIndex("b", true))
+        assertEquals(6, days.historyIndex("c", true))
+        assertEquals(null, days.historyIndex("filtered out", true))
+    }
+
     @Test
     fun subtotalsUseVisibleRowsAndKeepCurrenciesSeparate() {
         val history = listOf(

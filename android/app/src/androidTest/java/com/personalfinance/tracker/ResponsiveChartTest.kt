@@ -149,7 +149,8 @@ class ResponsiveChartTest {
         val prior = hasContentDescription(context.getString(R.string.chart_previous_period), substring = true)
         ui.onAllNodes(prior).assertCountEquals(0)
         ui.onNodeWithTag("report_changes_toggle").performScrollTo().performClick()
-        ui.onNodeWithText("+${amount(800)}\u00a0BYN", substring = true).assertExists()
+        val change = context.getString(R.string.reports_delta_balance, "+${amount(800)}\u00a0BYN", context.getString(R.string.reports_new_value))
+        ui.onNodeWithText(change).assertExists()
         for (base in listOf(summary(0, 100), summary(100, 0), summary(100, 100))) {
             ui.runOnIdle { previous.value = base }
             zero.assertDoesNotExist()

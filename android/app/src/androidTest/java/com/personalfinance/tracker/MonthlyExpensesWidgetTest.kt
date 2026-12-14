@@ -74,7 +74,7 @@ class MonthlyExpensesWidgetTest {
         ui.onNodeWithText("Расходы по категориям").assertIsDisplayed()
         ui.onNodeWithTag("expense_slice_long").performScrollTo().assertIsDisplayed()
         ui.onNodeWithTag("expense_slice_long").performClick()
-        ui.onNodeWithTag("expense_center").performScrollTo().assertIsDisplayed().assertTextEquals("123.45\u00a0BYN")
+        ui.onNodeWithTag("expense_center").performScrollTo().assertIsDisplayed().assertTextEquals("123,45\u00a0BYN")
         val ring = ui.onNodeWithTag("expense_ring").fetchSemanticsNode().boundsInRoot
         val name = ui.onNodeWithTag("expense_center_name").fetchSemanticsNode().boundsInRoot
         val amount = ui.onNodeWithTag("expense_center").fetchSemanticsNode().boundsInRoot

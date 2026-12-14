@@ -47,6 +47,7 @@ class ThemeRealScreensTest {
   val oldLayout=homeStore.layout.value
   homeStore.reset()
   try {
+   if (oldProfile == null) runBlocking { repo.saveProfile(profile) }
    ui.setContent {
     val d=LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(d.density,scale.floatValue)) {
@@ -85,6 +86,7 @@ class ThemeRealScreensTest {
      ui.onNodeWithText(app.getString(R.string.profile_save_changes)).performScrollTo().assertIsEnabled()
      assertSurface(selected)
      ui.runOnIdle { screen.intValue=2 }
+     ui.waitUntil(15000) { ui.onAllNodesWithTag("expense_category").fetchSemanticsNodes().isNotEmpty() }
      ui.onNodeWithTag("expense_category").performScrollTo().assertIsDisplayed().performClick()
      androidx.test.espresso.Espresso.pressBack()
      assertSurface(selected)
@@ -104,6 +106,7 @@ class ThemeRealScreensTest {
    }
   } finally {
    homeStore.save(oldLayout)
+   if (oldProfile == null) runBlocking { app.container.database.financeDao().backupClearProfile() }
    assertEquals(originalSecurity,app.getSharedPreferences("app_lock",0).all.toMap())
    assertEquals(oldProfile,runBlocking { repo.observeProfile().first() })
   }
@@ -126,7 +129,7 @@ class ThemeRealScreensTest {
     )
     layouts.forEach { visible ->
      ui.runOnIdle { store.save(visible.map { HomeBlockSetting(it,true) }+HomeBlock.entries.filter { it !in visible }.map { HomeBlockSetting(it,false) }); layoutVersion.intValue++ }
-     val full=ui.onNodeWithTag("home_customize").fetchSemanticsNode().boundsInRoot.width
+     val full=ui.onNodeWithTag("home_month_header").fetchSemanticsNode().boundsInRoot.width
      visible.filter { it in listOf(HomeBlock.GOAL,HomeBlock.LATEST) }.forEach { block ->
       val width=ui.onNodeWithTag("home_block_${block.key}").fetchSemanticsNode().boundsInRoot.width
       if(visible==listOf(HomeBlock.LATEST,HomeBlock.GOAL) && app.resources.configuration.screenWidthDp >= 360) assertEquals(full*.48f,width,2f)

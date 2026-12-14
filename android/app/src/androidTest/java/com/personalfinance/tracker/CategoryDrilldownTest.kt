@@ -64,6 +64,7 @@ class CategoryDrilldownTest {
             if (size == 1000) ui.onNodeWithText("Receipt 999").assertDoesNotExist()
             ui.onNodeWithTag("report_all_expenses").performScrollToIndex(size)
             ui.onNodeWithText("Receipt ${size - 1}").assertIsDisplayed()
+            if (size >= 36) ui.onNodeWithTag("report_list_title").assertTextEquals("Food").assertIsDisplayed()
             ui.onNodeWithTag("report_list_back").performClick()
             ui.onNodeWithTag("report_all_expenses").assertDoesNotExist()
             org.junit.Assert.assertEquals(position, more.fetchSemanticsNode().boundsInRoot)

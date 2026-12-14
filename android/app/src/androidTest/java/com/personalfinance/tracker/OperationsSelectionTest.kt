@@ -41,8 +41,14 @@ class OperationsSelectionTest {
  private fun waitText(id: Int) {
   ui.waitUntil(10000) { ui.onAllNodesWithText(app.getString(id)).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty() }
  }
- private fun click(id: Int) { ui.onNodeWithText(app.getString(id)).performClick() }
- private fun selected(id: Int) { ui.onNodeWithText(app.getString(id)).assertIsSelected() }
+ private fun tab(id: Int) = ui.onNode(hasText(app.getString(id)) and SemanticsMatcher.expectValue(
+  androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab,
+ ))
+ private fun click(id: Int) {
+  if (id == R.string.operation_income || id == R.string.operation_expenses) tab(id).performClick()
+  else ui.onNodeWithText(app.getString(id)).performClick()
+ }
+ private fun selected(id: Int) { tab(id).assertIsSelected() }
  @Test fun tabsFillEqualWidthAndSelectionSurvivesNavigationAndRecreation() {
   click(R.string.navigation_operations)
   val expense = ui.onNodeWithText(app.getString(R.string.operation_expenses)).fetchSemanticsNode().boundsInRoot
@@ -200,24 +206,26 @@ class OperationsSelectionTest {
   ui.onNodeWithText(app.getString(R.string.operation_search)).performTextInput("History purchase")
   androidx.test.espresso.Espresso.closeSoftKeyboard()
   val history = ui.onNodeWithTag("operation_history")
-  history.performScrollToKey("transaction:history-24")
-  ui.onNodeWithTag("operation_row_history-24").assertIsDisplayed().performClick()
+  val lastId = fixtureId("history-24")
+  history.performScrollToKey("transaction:$lastId")
+  ui.onNodeWithTag("operation_row_$lastId").assertIsDisplayed().performClick()
   waitText(R.string.operation_amount)
   ui.onNodeWithTag("transaction_amount").performTextReplacement("14")
   ui.onNodeWithTag("transaction_save").performScrollTo().performClick()
   ui.waitUntil(10000) {
-   ui.onAllNodesWithTag("operation_row_history-24").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+   ui.onAllNodesWithTag("operation_row_$lastId").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
   }
-  ui.onNodeWithTag("operation_row_history-24").assertIsDisplayed()
-  assertEquals(1400L, records().single { it.id == "history-24" }.money.minorUnits)
+  ui.onNodeWithTag("operation_row_$lastId").assertIsDisplayed()
+  assertEquals(1400L, records().single { it.id == lastId }.money.minorUnits)
   history.performScrollToIndex(0)
   ui.onNodeWithText("History purchase").assertIsDisplayed()
   ui.onNodeWithText("Unmatched").assertDoesNotExist()
  }
 
+ private fun fixtureId(key: String) = java.util.UUID.nameUUIDFromBytes(key.toByteArray()).toString()
  private suspend fun seedExpense(id: String, date: LocalDate, minorUnits: Long, currency: String, comment: String) {
   app.container.financeRepository.saveTransaction(
-   FinanceTransaction(id, "Operations Demo", TransactionType.EXPENSE, date, Money(minorUnits, currency), "groceries", comment),
+   FinanceTransaction(fixtureId(id), "Operations Demo", TransactionType.EXPENSE, date, Money(minorUnits, currency), "groceries", comment),
   )
  }
 

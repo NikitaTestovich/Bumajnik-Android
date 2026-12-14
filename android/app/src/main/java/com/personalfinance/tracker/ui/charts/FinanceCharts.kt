@@ -209,23 +209,25 @@ object FinanceCharts {
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     val stack = maxWidth < 60.dp + (140 + amount.length * 10).dp * LocalDensity.current.fontScale
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CompositionLocalProvider(LocalContentColor provides color) { CategoryIcon(item.iconKey) }
-                        Column(Modifier.weight(1f)) {
-                            Text(item.label, style = MaterialTheme.typography.bodyMedium)
+                    Column(Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CompositionLocalProvider(LocalContentColor provides color) { CategoryIcon(item.iconKey) }
                             if (stack) {
+                                Text(share, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                            } else {
+                                Text(item.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                                 Text(share, style = MaterialTheme.typography.labelMedium)
-                                Text(amount, Modifier.fillMaxWidth(), textAlign = TextAlign.End, style = MaterialTheme.typography.titleMedium)
+                                Text(amount, style = MaterialTheme.typography.titleMedium)
+                            }
+                            if (onCategoryClick != null) {
+                                FinanceIcon(if (expanded) R.drawable.ic_finance_collapse else R.drawable.ic_finance_expand,
+                                    Modifier.size(20.dp))
                             }
                         }
-                        if (!stack) {
-                            Text(share, style = MaterialTheme.typography.labelMedium)
-                            Text(amount, style = MaterialTheme.typography.titleMedium)
-                        }
-                        if (onCategoryClick != null) {
-                            FinanceIcon(if (expanded) R.drawable.ic_finance_collapse else R.drawable.ic_finance_expand,
-                                Modifier.size(20.dp))
+                        if (stack) {
+                            Text(item.label, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium)
+                            Text(amount, Modifier.fillMaxWidth(), textAlign = TextAlign.End, style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }

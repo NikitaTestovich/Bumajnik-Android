@@ -37,7 +37,7 @@ internal fun MonthHeader(date: LocalDate, customize: () -> Unit) {
     val title = date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
         .replaceFirstChar { it.titlecase(locale) }
     FlowRow(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().testTag("home_month_header"),
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {

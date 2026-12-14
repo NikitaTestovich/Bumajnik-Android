@@ -70,6 +70,8 @@ import com.personalfinance.tracker.ui.theme.FinanceButton as Button
 import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
 import com.personalfinance.tracker.ui.theme.financeColors
 import java.time.LocalDate
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.launch
 
 @Composable
@@ -113,6 +115,30 @@ fun OperationsScreen(
     val activeFilter = categoryFilter.takeIf { selectedType == TransactionType.EXPENSE }
     val days = remember(transactions, search, activeFilter) {
         operationDays(filterOperations(transactions, search, activeFilter))
+    }
+    // Restoration can happen before the bottom navigation has taken its final height.
+    // Keep an edited row in view even if the viewport shrank by one row.
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var returningId by remember { mutableStateOf<String?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        returningId = editingId
+        editingId = null
+    }
+    LaunchedEffect(returningId, allTransactions, days) {
+        val id = returningId ?: return@LaunchedEffect
+        if (allTransactions == null) return@LaunchedEffect
+        val index = days.historyIndex(id, searchOpen)
+        if (index != null) {
+            androidx.compose.runtime.withFrameNanos { }
+            val layout = listState.layoutInfo
+            val row = layout.visibleItemsInfo.firstOrNull { it.key == "transaction:$id" }
+            if (row == null || row.offset < layout.viewportStartOffset ||
+                row.offset + row.size > layout.viewportEndOffset
+            ) {
+                listState.scrollToItem(index, -layout.viewportSize.height / 3)
+            }
+        }
+        returningId = null
     }
     val categoriesById = remember(categories) { categories.associateBy { it.id } }
     val usedCategoryIds = remember(transactions) { transactions.mapNotNull { it.categoryId }.toSet() }
@@ -243,7 +269,10 @@ fun OperationsScreen(
                                 showCurrency = day.totals.size > 1,
                                 first = index == 0,
                                 last = index == day.transactions.lastIndex,
-                                onEdit = { onEdit(transaction) },
+                                onEdit = {
+                                    editingId = transaction.id
+                                    onEdit(transaction)
+                                },
                                 onDelete = { viewModel.requestDelete(transaction.id) },
                             )
                         }
@@ -388,7 +417,13 @@ private fun OperationsMonthTotal(
             Text(stringResource(R.string.operation_need_rates, baseCurrency), color = MaterialTheme.colorScheme.error)
             TextButton(onClick = onOpenRates) { Text(stringResource(R.string.exchange_rate_open)) }
         }
-    } else if (minorUnits != null) {
+    } else if (minorUnits == null) {
+        // Keep a measurable first item while Room loads so the first day does not
+        // become the scroll anchor and push the monthly total above the viewport.
+        androidx.compose.material3.LinearProgressIndicator(
+            Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("operation_month_loading"),
+        )
+    } else {
         OperationsTotalHeading(
             label = stringResource(R.string.operation_month_total),
             amounts = listOf(formatMoney(minorUnits, baseCurrency)),

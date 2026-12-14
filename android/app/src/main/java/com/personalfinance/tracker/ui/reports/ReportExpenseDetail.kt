@@ -3,6 +3,7 @@ package com.personalfinance.tracker.ui.reports
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -134,15 +135,24 @@ internal fun <T> ExpensePreview(
     if (showAll && entries.size > PreviewCount) {
         Dialog(onDismissRequest = { showAll = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                val listState = rememberLazyListState()
+                val pastSummary by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
                 Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { showAll = false }, modifier = Modifier.testTag("report_list_back")) {
                             FinanceIcon(R.drawable.ic_finance_next, Modifier.rotate(180f), stringResource(R.string.family_back))
                         }
-                        Text(stringResource(if (memberCount != null) R.string.family_open else R.string.reports_categories),
-                            style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            if (pastSummary) category.label else stringResource(
+                                if (memberCount != null) R.string.family_open else R.string.reports_categories,
+                            ),
+                            modifier = Modifier.testTag("report_list_title"),
+                            style = MaterialTheme.typography.headlineSmall,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
                     }
-                    LazyColumn(Modifier.fillMaxSize().testTag("report_all_expenses")) {
+                    LazyColumn(Modifier.fillMaxSize().testTag("report_all_expenses"), state = listState) {
                         item {
                             if (period != null) Text(period, style = MaterialTheme.typography.bodyMedium)
                             val accent = balanceAccentColors(LocalAppTheme.current)

@@ -17,3 +17,15 @@ internal fun operationDays(transactions: List<FinanceTransaction>): List<Operati
         }
         OperationDay(date, entries, totals)
     }
+
+/** The history includes the optional search form, one month total and one heading per day. */
+internal fun List<OperationDay>.historyIndex(id: String, searchOpen: Boolean): Int? {
+    var position = if (searchOpen) 2 else 1
+    for (day in this) {
+        position++
+        val offset = day.transactions.indexOfFirst { it.id == id }
+        if (offset >= 0) return position + offset
+        position += day.transactions.size
+    }
+    return null
+}

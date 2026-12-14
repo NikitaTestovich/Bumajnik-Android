@@ -37,6 +37,13 @@ class FixtureScreenshotsTest {
         val screen = mutableIntStateOf(0)
         fun fixture(index: Int) = inst.context.assets.open("fixtures-120/person-$index.csv").use { it.readBytes() }
         fun save(name: String, dialog: Boolean = false) {
+            val bitmap = (if (dialog) ui.onNode(isDialog()) else ui.onRoot()).captureToImage().asAndroidBitmap()
+            if (InstrumentationRegistry.getArguments().getString("journalScreens") == "true") {
+                app.filesDir.resolve(name).outputStream().use {
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+                }
+                return
+            }
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, name)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
@@ -44,7 +51,7 @@ class FixtureScreenshotsTest {
             }
             val uri = checkNotNull(app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
             checkNotNull(app.contentResolver.openOutputStream(uri)).use { stream ->
-                (if (dialog) ui.onNode(isDialog()) else ui.onRoot()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, stream)
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
             }
         }
         try {
