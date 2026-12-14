@@ -51,16 +51,16 @@ class MonthlyExpensesWidgetTest {
         var slices by mutableStateOf(listOf(ExpenseSlice("a", "Groceries", "groceries", 600, .6), ExpenseSlice("b", "Transport", "transport", 400, .4)))
         ui.setContent { FinanceTheme { Column(Modifier.verticalScroll(rememberScrollState())) { MonthlyExpensesWidget(slices, "USD", "en") } } }
         awaitWidget()
-        ui.onNodeWithTag("expense_center").assertTextEquals("10.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("10.00\u00a0USD")
         ui.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "expenses-en.png").outputStream())
         ui.onNodeWithTag("expense_slice_a").performClick()
-        ui.onNodeWithTag("expense_center").assertTextEquals("6.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("6.00\u00a0USD")
         ui.onNodeWithTag("expense_slice_a").performClick()
-        ui.onNodeWithTag("expense_center").assertTextEquals("10.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("10.00\u00a0USD")
         ui.onNodeWithTag("expense_ring").performTouchInput { click(Offset(width * .88f, height / 2f)) }
-        ui.onNodeWithTag("expense_center").assertTextEquals("6.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("6.00\u00a0USD")
         ui.runOnIdle { slices = listOf(ExpenseSlice("b", "Transport", "transport", 400, 1.0)) }
-        ui.onNodeWithTag("expense_center").assertTextEquals("4.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("4.00\u00a0USD")
     }
     @Test fun russianLargeTextAndLongCategory() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -74,7 +74,7 @@ class MonthlyExpensesWidgetTest {
         ui.onNodeWithText("Расходы по категориям").assertIsDisplayed()
         ui.onNodeWithTag("expense_slice_long").performScrollTo().assertIsDisplayed()
         ui.onNodeWithTag("expense_slice_long").performClick()
-        ui.onNodeWithTag("expense_center").performScrollTo().assertIsDisplayed().assertTextEquals("123.45 BYN")
+        ui.onNodeWithTag("expense_center").performScrollTo().assertIsDisplayed().assertTextEquals("123,45\u00a0BYN")
         val ring = ui.onNodeWithTag("expense_ring").fetchSemanticsNode().boundsInRoot
         val name = ui.onNodeWithTag("expense_center_name").fetchSemanticsNode().boundsInRoot
         val amount = ui.onNodeWithTag("expense_center").fetchSemanticsNode().boundsInRoot
@@ -114,12 +114,12 @@ class MonthlyExpensesWidgetTest {
         } } }
         awaitWidget()
         ui.onNodeWithTag("expenses_empty").assertDoesNotExist()
-        ui.onNodeWithTag("expense_center").assertTextEquals("0.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("0.00\u00a0USD")
         ui.onNodeWithTag("expense_slice_tiny").assertIsDisplayed().assertIsNotSelected()
         ui.onNodeWithTag("expense_ring").performTouchInput { click(Offset(width * .88f, height / 2f)) }
         ui.onNodeWithTag("expense_slice_tiny").assertIsNotSelected()
         ui.onNodeWithTag("expense_slice_tiny").performClick().assertIsSelected()
-        ui.onNodeWithTag("expense_center").assertTextEquals("0.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("0.00\u00a0USD")
     }
     @Test fun defaultWidgetCanBeHiddenAndResetRestoresIt() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as FinanceApplication

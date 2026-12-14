@@ -128,9 +128,9 @@ class Version115EndToEndTest {
         }
         val slices = runBlocking { expenseBreakdown(repo.observeTransactions(null).first(), listOf(category), "en", "USD", emptyMap()) }
         ui.setContent { FinanceTheme { Column(Modifier.verticalScroll(rememberScrollState())) { MonthlyExpensesWidget(slices, "USD", "en") } } }
-        ui.onNodeWithTag("expense_center").assertTextEquals("60.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("60.00\u00a0USD")
         ui.onNodeWithTag("expense_slice_groceries").performClick()
-        ui.onNodeWithTag("expense_center").assertTextEquals("60.00 USD")
+        ui.onNodeWithTag("expense_center").assertTextEquals("60.00\u00a0USD")
         assertTrue(ui.onAllNodesWithText("Food renamed", substring = true).fetchSemanticsNodes().isNotEmpty())
     }
 }

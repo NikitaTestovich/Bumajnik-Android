@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_protection_and_data">Protection and data</string>
+    <string name="settings_security_summary">App code, biometrics and screenshots</string>
+    <string name="settings_backup_summary">Create and restore backups</string>
+    <string name="settings_finances">Finances</string>
+    <string name="settings_family_summary">CSV import and shared expenses</string>
+    <string name="settings_application">App</string>
+    <string name="profile_language_ru" translatable="false">Русский</string>
+    <string name="profile_language_en" translatable="false">English</string>
+    <string name="profile_name_required">Enter your name.</string>
+    <string name="profile_save_changes">Save profile</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_theme">Theme</string>
+    <string name="profile_unsaved_title">Discard profile changes?</string>
+    <string name="profile_discard">Discard changes</string>
+    <string name="profile_keep_editing">Keep editing</string>
+</resources>

@@ -1,5 +1,14 @@
 # Finance Tracker — user guide
 
+## Version 1.27 — in development
+
+- **Home.** The balance card shows the share of this month’s income spent and how much you went over, if applicable. With zero income the percentage is hidden. A circled plus marks income and a circled minus marks an expense in the latest entry.
+- **Operations.** Tap the magnifier and enter a date, amount or part of a comment. For expenses, you can also select a category. Daily totals reflect matching entries, with a separate sum for each currency. Search leaves the monthly total unchanged.
+- **Reports and Family.** Tap a category row to highlight its share on the ring and preview up to three purchases. For longer lists, tap the transaction count. Back returns you to the selected category. In Family, check the member and, for converted entries, the original amount below the converted amount.
+- **Settings → Profile.** Theme changes take effect immediately. Use **Save profile** to apply your name, language and currency. If you go back with unsaved edits you can keep editing or discard them. Your theme stays in effect. Settings shows the installed version next to the update entry.
+
+[Home](screenshots/1.27/home-en.png) · [Settings](screenshots/1.27/settings-en.png) · [Profile](screenshots/1.27/profile-en.png)
+
 ## Version 1.26 — released December 13, 2026
 
 Check for updates in Settings while online, or download `finance-tracker-vc11.apk` from the [1.26 release](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.26) and install it over the current version. Keep the app installed to retain your records. After updating, check the all-time balance on Home, your family report and the selected theme under Settings → Profile. If you use biometric unlock, keep your app code available as a fallback.
@@ -69,18 +78,18 @@ Changing only a standard category icon preserves its translated names when you s
 
 ## Add, edit, and delete transactions
 
-1. On **Home**, tap **Add income** or **Add expense**. Alternatively, in **Operations**, select **Expenses** or **Income**, then **Add transaction**.
+1. On **Home**, tap **Add income** or **Add expense**. Alternatively, in **Operations**, select **Expenses** or **Income**, then tap **Add expense** or **Add income** at the bottom.
 2. Enter **Date** as `DD-MM-YYYY`, for example `21-10-2026`. Tap the calendar icon to pick a date, or type it manually. Enter a positive **Amount** with at most two decimal places; a decimal point or comma works.
 3. The entry currency comes from the profile and cannot be changed in this form. Change **Main currency** in the profile to use another currency for new entries. Existing entries keep their original currencies and amounts, including when you edit an entry after changing the profile currency.
 4. For an expense, select an **Expense category** from the full-width list. If a category is missing, add it in **Settings → Expense categories**. Income has no category; you may add an optional **Comment** of up to 150 Unicode characters (for example, salary or dividends). Tap **Save**; **Cancel** leaves the form without saving.
 
-In **Operations**, the list contains all saved personal entries of the selected type, newest transaction dates first and newest creation first within a date. Editing an old entry does not move it above a newer entry on the same date. The full-width add button stays below the list instead of covering it. **Total this month** covers only the current month. Each row shows its original amount and currency code; income comments also appear on the row and the Home latest-entry card.
+In **Operations**, the list contains all saved personal entries of the selected type, newest transaction dates first and newest creation first within a date. Editing an old entry does not move it above a newer entry on the same date. The full-width add button stays below the list instead of covering it. **Total this month** covers only the current month. A single currency appears in the day heading. Mixed days also show the currency beside each amount. Income comments also appear on the row and the Home latest-entry card.
 
-Tap a row or **Edit** to change it, then **Save**. Editing retains its record identifier. Tap the row's **Delete** and confirm **Delete transaction?** to remove it. **Cancel** keeps it. Deletion is permanent in the app; an earlier CSV backup may still contain the record.
+Tap a row or choose **Edit** in its menu to change it, then **Save**. Editing retains its record identifier. Open the row menu, tap **Delete** and confirm **Delete transaction?** to remove it. **Cancel** keeps it. Deletion is permanent in the app; an earlier CSV backup may still contain the record.
 
 ## Profile and expense categories
 
-In **Settings → Profile**, edit **Your name**, select **Русский** or **English** under **App language**, choose **Main currency**, and tap **Save changes**. The interface may reload after changing language.
+In **Settings → Profile**, edit **Your name**, select **Русский** or **English** under **App language**, choose **Main currency**, and tap **Save profile**. The interface may reload after changing language.
 
 The initial categories are Groceries, Housing and utilities, Transport, Communications, Healthcare, Education, Clothing, Cafes and restaurants, Entertainment, Household goods, and Other. Under **Expense categories**, add your own, or edit the name and one of 30 built-in icons on any standard or custom category. Names must be unique among active categories. A renamed category displays your chosen name in both languages, including on older personal expenses and reports. **Delete** archives a category after confirmation: existing expenses retain it, while new expenses cannot select it. If no active category remains, create one before saving another expense.
 
@@ -95,9 +104,9 @@ Personal totals store rates for the exact date range and main currency. Screens 
 ## Personal reports and export
 
 1. Open **Reports**. Normally the initial period runs from the start of this month through today; it starts later if your first personal entry is later. Check the displayed dates.
-2. Enter **From** and **Through** in `DD-MM-YYYY`, then tap **Apply period**. Both dates are included. The start cannot precede your first personal transaction or follow the end.
-3. Supply missing rates. The report shows income, expenses, and net balance, plus category amounts with share bars. A comparison card gives the absolute and percentage change from an equal-length period shifted back one calendar month. The entered report rates are reused for both periods. An empty expense breakdown says **No expenses in this period.**
-4. Tap **Export CSV**, choose a name and location in Android's file picker, and save. Wait for **CSV report saved.** The current eight-column format includes income comments. Reports always use this current format; the version 1.1 checkbox has been removed. Version 1.1 cannot read these exports. Export uses the applied period and requires a valid period and any requested rates.
+2. Tap the date range. Enter **From** and **Through** in `DD-MM-YYYY`, then tap **Apply period**. Both dates are included. The start cannot precede your first personal transaction or follow the end.
+3. Supply missing rates. The report shows income, expenses, and net balance, plus category amounts and a ring chart. A comparison card gives the absolute and percentage change from an equal-length period shifted back one calendar month. The entered report rates are reused for both periods. An empty expense breakdown says **No expenses in this period.**
+4. Open **CSV** and choose **Export CSV** for exchange or XLSX for a spreadsheet. For CSV, choose a name and location in Android's file picker, and save. Wait for **CSV report saved.** The current eight-column format includes income comments. Reports always use this current format; the version 1.1 checkbox has been removed. Version 1.1 cannot read these exports. Export uses the applied period and requires a valid period and any requested rates.
 
 The CSV contains personal entries in that period, original amounts and currencies, and category names in the current app language. It is suitable for family import on another phone. For a copy of all personal transactions, use the separate personal backup action.
 

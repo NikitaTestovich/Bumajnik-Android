@@ -101,6 +101,7 @@
     <string name="home_latest">Последняя операция</string>
     <string name="home_all_operations">Все операции</string>
     <string name="home_no_goal">Цель накопления ещё не задана.</string>
+    <string name="total_overflow">Итог слишком велик для расчёта. Проверьте суммы в разделе «Операции».</string>
     <string name="home_need_rates">Введите курсы, чтобы рассчитать итоги в валюте %1$s.</string>
     <string name="operation_need_rates">Введите курсы, чтобы увидеть итог за месяц в валюте %1$s.</string>
     <string name="exchange_rate_open">Ввести курсы</string>

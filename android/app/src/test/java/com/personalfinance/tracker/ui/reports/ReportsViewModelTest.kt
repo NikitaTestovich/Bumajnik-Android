@@ -17,6 +17,26 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ReportsViewModelTest {
+    @Test fun overflowingCurrentOrComparisonPeriodRecoversAfterEdit() = runBlocking {
+        val repository = FakeFinanceRepository()
+        val large = transaction("large", TransactionType.EXPENSE, "2026-10-01", Long.MAX_VALUE)
+        repository.saveTransaction(large)
+        repository.saveTransaction(transaction("cent", TransactionType.EXPENSE, "2026-10-01", 1))
+        val model = ReportsViewModel(repository, ExchangeRateService(EmptyRateRepository), SummaryService(repository))
+        val day = large.date
+        val current = PeriodRange(day, day.plusDays(1))
+        val next = PeriodRange(day.plusDays(1), day.plusDays(2))
+        for (range in listOf(current, next)) {
+            val state = model.load(range, "USD", "en")
+            assertEquals(ReportError.TotalOverflow, state.error)
+            assertEquals(null, state.summary)
+            assertEquals(emptyList<CategoryExpense>(), state.categories)
+        }
+        repository.saveTransaction(large.copy(money = Money(100, "USD")))
+        assertEquals(101L, model.load(current, "USD", "en").summary?.expense?.minorUnits)
+        assertEquals(101L, model.load(next, "USD", "en").previousSummary?.expense?.minorUnits)
+    }
+
     @Test fun validatesDateRangeAgainstFirstRecordButAllowsEmptyDays() {
         val first = LocalDate.of(2026, 3, 15)
         assertEquals(ReportDateValidation.BeforeFirst(first), validateReportDates("01-03-2026", "31-03-2026", first))

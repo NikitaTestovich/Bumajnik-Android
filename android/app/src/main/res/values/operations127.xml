@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="operation_search_clear">Clear search</string>
+    <string name="operation_expense_label">Expense</string>
+    <string name="operation_income_label">Income</string>
+    <string name="operation_row_actions">Actions for %1$s, %2$s, %3$s %4$s</string>
+    <string name="operation_saving">Saving…</string>
+    <string name="operation_error_save">Could not save the transaction. Try again.</string>
+</resources>

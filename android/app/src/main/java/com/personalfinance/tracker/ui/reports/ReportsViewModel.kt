@@ -5,6 +5,7 @@ import com.personalfinance.tracker.domain.model.PeriodRange
 import com.personalfinance.tracker.domain.money.ExchangeRateService
 import com.personalfinance.tracker.domain.summary.PeriodSummary
 import com.personalfinance.tracker.domain.summary.SummaryService
+import com.personalfinance.tracker.ui.summary.summarizeOrNullOnOverflow
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -13,7 +14,7 @@ import kotlinx.coroutines.flow.first
 data class CategoryDetail(val transaction: com.personalfinance.tracker.domain.model.FinanceTransaction, val convertedMinorUnits: Long)
 data class CategoryExpense(val name: String, val minorUnits: Long, val categoryId: String? = null, val iconKey: String = "other", val details: List<CategoryDetail> = emptyList())
 
-enum class ReportError { BeforeFirstTransaction, InvalidRange }
+enum class ReportError { BeforeFirstTransaction, InvalidRange, TotalOverflow }
 
 sealed interface ReportDateValidation {
     data object Valid : ReportDateValidation
@@ -81,8 +82,9 @@ class ReportsViewModel(
             return ReportUiState(range, first, null, emptyList(), missing)
         }
 
-        val summary = summaryService.summarize(range, baseCurrency, rates)
-        val previousSummary = summaryService.summarize(previousRange, baseCurrency, rates)
+        fun overflow() = ReportUiState(range, first, null, emptyList(), emptySet(), ReportError.TotalOverflow)
+        val summary = summaryService.summarizeOrNullOnOverflow(range, baseCurrency, rates) ?: return overflow()
+        val previousSummary = summaryService.summarizeOrNullOnOverflow(previousRange, baseCurrency, rates) ?: return overflow()
         val categoriesById = repository.observeCategories().first().associateBy { it.id }
         val expensesByCategory = transactions.asSequence()
             .filter { it.type.name == "EXPENSE" }

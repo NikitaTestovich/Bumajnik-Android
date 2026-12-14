@@ -57,6 +57,8 @@ class ReleaseThemeJourneyTest {
   }
   AppThemeRegistry.available.forEachIndexed { index, selected ->
    ui.runOnIdle { theme.value = selected; screen.intValue = 0 }
+   ui.waitUntil(15000) { ui.onAllNodes(hasTestTag("report_period_toggle") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+   ui.onNodeWithTag("report_period_toggle").performScrollTo().performClick()
    val from = ui.onNodeWithText(context.getString(R.string.reports_from)).fetchSemanticsNode().boundsInRoot
    val to = ui.onNodeWithText(context.getString(R.string.reports_to)).fetchSemanticsNode().boundsInRoot
    assertTrue("Dates must stack at narrow large text instead of clipping", to.top >= from.bottom)

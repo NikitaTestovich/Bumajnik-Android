@@ -57,6 +57,7 @@ import com.personalfinance.tracker.ui.reports.ReportsScreen
 import com.personalfinance.tracker.ui.theme.FinanceTheme
 import java.util.Locale
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
 
 private const val WelcomeRoute = "welcome"
 private const val HomeRoute = "home"
@@ -90,7 +91,11 @@ fun AppNavigation() {
     val repository = remember {
         (context.applicationContext as FinanceApplication).container.financeRepository
     }
-    val profile by repository.observeProfile().collectAsState(initial = null)
+    // Distinguish a missing profile from the initial wait for Room during activity recreation.
+    val profileResult by remember(repository) {
+        repository.observeProfile().map { Result.success(it) }
+    }.collectAsState(initial = null)
+    val profile = profileResult?.getOrNull()
     val categories by repository.observeCategories().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     val welcomeViewModel = remember(repository) {
@@ -186,7 +191,8 @@ fun AppNavigation() {
         }
     }
 
-    LaunchedEffect(profile, currentRoute) {
+    LaunchedEffect(profileResult, currentRoute) {
+        if (profileResult == null) return@LaunchedEffect
         when {
             // A null route can mean the NavHost has not attached its graph yet (for example
             // during locale recreation). Wait for the welcome destination before navigating.

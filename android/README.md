@@ -1,5 +1,9 @@
 # Finance Tracker for Android
 
+## Version 1.27 — development build
+
+Version code 12. The application ID, SDK requirements and Room schema are unchanged. Run the debug and test builds with JDK 21. Android CI now runs for pull requests and pushes to main. Check the merged commit separately before signing. See [the verification record](../docs/testing-1.27.md).
+
 ## Version 1.26 — released December 13, 2026
 
 Version name 1.26, version code 11. The [signed release](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.26) contains `finance-tracker-vc11.apk`. Use Android SDK Platform 37.1 for both Android builds and CI. See [verification](../docs/testing-1.26.md).

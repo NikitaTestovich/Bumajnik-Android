@@ -101,6 +101,7 @@
     <string name="home_latest">Latest transaction</string>
     <string name="home_all_operations">All operations</string>
     <string name="home_no_goal">No savings goal yet.</string>
+    <string name="total_overflow">The total is too large to calculate. Review the amounts in Operations.</string>
     <string name="home_need_rates">Enter exchange rates to calculate totals in %1$s.</string>
     <string name="operation_need_rates">Enter exchange rates to see the monthly total in %1$s.</string>
     <string name="exchange_rate_open">Enter rates</string>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.27 — unreleased
+
+- Home shows spending as a share of income and marks the latest income or expense with a circled plus or minus.
+- Operations groups entries by date, totals filtered entries by currency and guards against repeated saves. Tap an entry to edit or use its menu.
+- Personal and family reports highlight the selected category and preview up to three purchases. Open the full list for more.
+- Settings groups related actions and shows the installed version. Profile warns before discarding changes.
+- Android CI checks the merged main commit as well as pull requests.
+
 ## 1.26 — released December 13, 2026
 
 - Adapted the currency and category menus to Material 3 and updated report messages to follow language changes.

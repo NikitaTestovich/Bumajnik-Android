@@ -47,6 +47,7 @@ class ThemeRealScreensTest {
   val oldLayout=homeStore.layout.value
   homeStore.reset()
   try {
+   if (oldProfile == null) runBlocking { repo.saveProfile(profile) }
    ui.setContent {
     val d=LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(d.density,scale.floatValue)) {
@@ -80,15 +81,18 @@ class ThemeRealScreensTest {
       if(selected.id in listOf(6,8) && fontScale==1f) assertEquals(goal.top,latest.top,2f)
       else assertTrue(latest.top>=goal.bottom)
      } else ui.onNodeWithTag("home_block_latest").performScrollTo().assertIsDisplayed()
-     ui.onNodeWithText(app.getString(R.string.goal_open)).performScrollTo().performClick()
+     ui.onNode(hasText(app.getString(R.string.goal_open)) or hasText(app.getString(R.string.home_set_goal))).performScrollTo().performClick()
      ui.runOnIdle { screen.intValue=1 }
-     ui.onNodeWithText(app.getString(R.string.profile_save)).performScrollTo().assertIsEnabled()
+     ui.onNodeWithText(app.getString(R.string.profile_save_changes)).performScrollTo().assertIsEnabled()
      assertSurface(selected)
      ui.runOnIdle { screen.intValue=2 }
+     ui.waitUntil(15000) { ui.onAllNodesWithTag("expense_category").fetchSemanticsNodes().isNotEmpty() }
      ui.onNodeWithTag("expense_category").performScrollTo().assertIsDisplayed().performClick()
      androidx.test.espresso.Espresso.pressBack()
      assertSurface(selected)
      ui.runOnIdle { screen.intValue=3 }
+     ui.waitUntil(15000) { ui.onAllNodes(hasTestTag("report_period_toggle") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+     ui.onNodeWithTag("report_period_toggle").performScrollTo().performClick()
      ui.onNodeWithText(app.getString(R.string.reports_apply)).performScrollTo().assertIsDisplayed().performClick()
      assertSurface(selected)
      ui.runOnIdle { screen.intValue=4 }
@@ -102,6 +106,7 @@ class ThemeRealScreensTest {
    }
   } finally {
    homeStore.save(oldLayout)
+   if (oldProfile == null) runBlocking { app.container.database.financeDao().backupClearProfile() }
    assertEquals(originalSecurity,app.getSharedPreferences("app_lock",0).all.toMap())
    assertEquals(oldProfile,runBlocking { repo.observeProfile().first() })
   }
@@ -124,7 +129,7 @@ class ThemeRealScreensTest {
     )
     layouts.forEach { visible ->
      ui.runOnIdle { store.save(visible.map { HomeBlockSetting(it,true) }+HomeBlock.entries.filter { it !in visible }.map { HomeBlockSetting(it,false) }); layoutVersion.intValue++ }
-     val full=ui.onNodeWithTag("home_customize").fetchSemanticsNode().boundsInRoot.width
+     val full=ui.onNodeWithTag("home_month_header").fetchSemanticsNode().boundsInRoot.width
      visible.filter { it in listOf(HomeBlock.GOAL,HomeBlock.LATEST) }.forEach { block ->
       val width=ui.onNodeWithTag("home_block_${block.key}").fetchSemanticsNode().boundsInRoot.width
       if(visible==listOf(HomeBlock.LATEST,HomeBlock.GOAL) && app.resources.configuration.screenWidthDp >= 360) assertEquals(full*.48f,width,2f)

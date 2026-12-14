@@ -8,17 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import com.personalfinance.tracker.ui.theme.FinanceButton as Button
 import androidx.compose.material3.AlertDialog
-import com.personalfinance.tracker.ui.theme.FinanceCard as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import com.personalfinance.tracker.ui.theme.LocalAppTheme
-import com.personalfinance.tracker.ui.theme.balanceAccentColors
-import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,39 +22,49 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.personalfinance.tracker.FinanceApplication
 import com.personalfinance.tracker.R
 import com.personalfinance.tracker.data.csv.FamilyCsvValidationException
-import com.personalfinance.tracker.data.csv.OpenCsvDocument
 import com.personalfinance.tracker.data.csv.FamilyImportManager
 import com.personalfinance.tracker.data.csv.FamilyImportPreview
 import com.personalfinance.tracker.data.csv.FamilyReportCalculator
+import com.personalfinance.tracker.data.csv.OpenCsvDocument
 import com.personalfinance.tracker.data.csv.readCsvBytes
-import com.personalfinance.tracker.ui.common.DatePickerField
+import com.personalfinance.tracker.domain.model.PeriodRange
+import com.personalfinance.tracker.domain.time.FinanceDateFormat
 import com.personalfinance.tracker.ui.charts.CategoryBreakdownItem
 import com.personalfinance.tracker.ui.charts.FinanceBar
 import com.personalfinance.tracker.ui.charts.FinanceBarGroup
 import com.personalfinance.tracker.ui.charts.FinanceCharts
-import com.personalfinance.tracker.ui.theme.financeColors
-import com.personalfinance.tracker.domain.model.PeriodRange
-import com.personalfinance.tracker.domain.time.FinanceDateFormat
+import com.personalfinance.tracker.ui.common.formatMoney
+import com.personalfinance.tracker.ui.reports.ExpenseCategories
+import com.personalfinance.tracker.ui.reports.ExpensePreview
+import com.personalfinance.tracker.ui.reports.ExpenseRow
+import com.personalfinance.tracker.ui.reports.PeriodFields
+import com.personalfinance.tracker.ui.reports.periodSaver
 import com.personalfinance.tracker.ui.summary.ExchangeRatePromptDialog
+import com.personalfinance.tracker.ui.theme.FinanceButton as Button
+import com.personalfinance.tracker.ui.theme.FinanceCard as Card
+import com.personalfinance.tracker.ui.theme.FinanceOutlinedButton as OutlinedButton
+import com.personalfinance.tracker.ui.theme.LocalAppTheme
+import com.personalfinance.tracker.ui.theme.balanceAccentColors
+import com.personalfinance.tracker.ui.theme.financeColors
 import java.math.BigDecimal
 import java.time.LocalDate
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
-import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun FamilyScreen(onBack: () -> Unit) {
@@ -78,9 +81,9 @@ fun FamilyScreen(onBack: () -> Unit) {
     val firstDate = listOfNotNull(firstFamilyDate, firstPersonalDate).minOrNull()
     val today = remember { LocalDate.now() }
     val defaultStart = firstDate?.takeIf { it < today.withDayOfMonth(1) } ?: today.withDayOfMonth(1)
-    var range by remember { mutableStateOf(PeriodRange(defaultStart, today.plusDays(1))) }
-    var startText by remember { mutableStateOf(FinanceDateFormat.format(range.start)) }
-    var endText by remember { mutableStateOf(FinanceDateFormat.format(range.endExclusive.minusDays(1))) }
+    var range by rememberSaveable(stateSaver = periodSaver) { mutableStateOf(PeriodRange(defaultStart, today.plusDays(1))) }
+    var startText by rememberSaveable { mutableStateOf(FinanceDateFormat.format(range.start)) }
+    var endText by rememberSaveable { mutableStateOf(FinanceDateFormat.format(range.endExclusive.minusDays(1))) }
     val rows by container.familyRepository.observeFamilyTransactions(range).collectAsState(initial = emptyList())
     val personalTransactions = allPersonalTransactions.filter { it.date >= range.start && it.date < range.endExclusive }
     val baseCurrency = profile?.baseCurrency ?: "USD"
@@ -91,10 +94,14 @@ fun FamilyScreen(onBack: () -> Unit) {
         category.id to if (profile?.languageTag == "ru") category.nameRu ?: category.nameEn.orEmpty()
         else category.nameEn ?: category.nameRu.orEmpty()
     }
-    val report = if (missingRates.isEmpty()) FamilyReportCalculator.calculate(
-        rows, personalTransactions, baseCurrency, savedRates, categoryNamesById,
-        if (profile?.languageTag == "ru") "Без категории" else "Uncategorized",
-    ) else null
+    val report = if (missingRates.isNotEmpty()) null else try {
+        FamilyReportCalculator.calculate(
+            rows, personalTransactions, baseCurrency, savedRates, categoryNamesById,
+            if (profile?.languageTag == "ru") "Без категории" else "Uncategorized",
+        )
+    } catch (_: ArithmeticException) {
+        null
+    }
     val scope = rememberCoroutineScope()
     val manager = remember(container.familyRepository, context) {
         FamilyImportManager(container.familyRepository) { uri ->
@@ -107,9 +114,9 @@ fun FamilyScreen(onBack: () -> Unit) {
     var importMessage by remember { mutableStateOf<String?>(null) }
     var rateDialogMode by remember { mutableStateOf<RateDialogMode?>(null) }
     var importRates by remember { mutableStateOf<Map<String, BigDecimal>>(emptyMap()) }
-    var dateErrorRes by remember { mutableStateOf<Int?>(null) }
+    var dateErrorRes by rememberSaveable { mutableStateOf<Int?>(null) }
     var ownerToClear by remember { mutableStateOf<String?>(null) }
-    var expandedCategory by remember { mutableStateOf<String?>(null) }
+    var expandedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var previewJob by remember { mutableStateOf<Job?>(null) }
     val picker = rememberLauncherForActivityResult(OpenCsvDocument()) { uri ->
         if (uri != null) {
@@ -163,16 +170,14 @@ fun FamilyScreen(onBack: () -> Unit) {
             importError?.let { Text(stringResource(R.string.family_import_error, it), color = MaterialTheme.colorScheme.error) }
 
             Text(stringResource(R.string.family_period), style = MaterialTheme.typography.titleMedium)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DatePickerField(
-                    value = startText, onValueChange = { startText = it; dateErrorRes = null },
-                    modifier = Modifier.fillMaxWidth(), label = stringResource(R.string.family_from),
-                )
-                DatePickerField(
-                    value = endText, onValueChange = { endText = it; dateErrorRes = null },
-                    modifier = Modifier.fillMaxWidth(), label = stringResource(R.string.family_to),
-                )
-            }
+            firstDate?.let { Text(stringResource(R.string.reports_first_transaction, FinanceDateFormat.format(it))) }
+            PeriodFields(startText, endText,
+                onStart = { startText = it; dateErrorRes = null },
+                onEnd = { endText = it; dateErrorRes = null },
+                error = dateErrorRes?.let { stringResource(it) },
+                startError = dateErrorRes == R.string.family_before_first_record || FinanceDateFormat.parse(startText) == null,
+                family = true,
+            )
             Button(onClick = {
                 when (val validation = FamilyPeriodValidator.validate(startText, endText, firstDate)) {
                     FamilyPeriodValidationResult.INVALID_DATE_FORMAT -> dateErrorRes = R.string.family_invalid_date
@@ -180,11 +185,11 @@ fun FamilyScreen(onBack: () -> Unit) {
                     FamilyPeriodValidationResult.START_AFTER_END -> dateErrorRes = R.string.family_start_after_end
                     is FamilyPeriodValidationResult.Valid -> {
                         dateErrorRes = null
+                        expandedCategory = null
                         range = PeriodRange(validation.start, validation.endInclusive.plusDays(1))
                     }
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.family_apply)) }
-            dateErrorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
 
             if (rows.isEmpty() && personalTransactions.isEmpty()) {
                 Text(stringResource(R.string.family_no_records))
@@ -193,7 +198,9 @@ fun FamilyScreen(onBack: () -> Unit) {
                 OutlinedButton(onClick = { rateDialogMode = RateDialogMode.Rebase(missingRates) }) {
                     Text(stringResource(R.string.exchange_rate_open))
                 }
-            } else if (report != null) {
+            } else if (report == null) {
+                Text(stringResource(R.string.total_overflow), color = MaterialTheme.colorScheme.error)
+            } else {
                 val accent = balanceAccentColors(LocalAppTheme.current)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -206,15 +213,15 @@ fun FamilyScreen(onBack: () -> Unit) {
                         val balance = Math.subtractExact(report.incomeMinorUnits, report.expensesMinorUnits)
                         Text(stringResource(R.string.family_balance), style = MaterialTheme.typography.labelLarge)
                         Text(
-                            "${if (balance > 0) "+" else if (balance < 0) "−" else ""}${BigDecimal.valueOf(balance, 2).abs().setScale(2).toPlainString()} $baseCurrency",
+                            formatMoney(balance, baseCurrency, signed = true),
                             style = MaterialTheme.typography.displaySmall,
                             color = accent.amount(balance),
                         )
                         Text(stringResource(R.string.home_income), style = MaterialTheme.typography.labelLarge)
-                        Text("${amount(report.incomeMinorUnits)} $baseCurrency",
+                        Text(formatMoney(report.incomeMinorUnits, baseCurrency),
                             style = MaterialTheme.typography.headlineSmall, color = accent.positive)
                         Text(stringResource(R.string.home_expenses), style = MaterialTheme.typography.labelLarge)
-                        Text("${amount(report.expensesMinorUnits)} $baseCurrency",
+                        Text(formatMoney(report.expensesMinorUnits, baseCurrency),
                             style = MaterialTheme.typography.headlineSmall, color = accent.negative)
                     }
                 }
@@ -238,31 +245,26 @@ fun FamilyScreen(onBack: () -> Unit) {
                         Text(baseCurrency, style = MaterialTheme.typography.labelLarge)
                         if (report.expensesByCategory.isEmpty()) Text(stringResource(R.string.reports_no_expenses))
                         else {
-                        val sortedCategories = report.expensesByCategory.entries.sortedByDescending { it.value }
-                        val breakdown = sortedCategories.map { (category, value) ->
-                            val categoryId = categoryNamesById.entries.firstOrNull { it.value.trim().equals(category.trim(), ignoreCase = true) }?.key
-                            val icon = categories.firstOrNull { it.id == categoryId }?.iconKey ?: "other"
-                            CategoryBreakdownItem(category, value, if (report.expensesMinorUnits <= 0L) 0f else (value.toDouble() / report.expensesMinorUnits).toFloat(), icon)
-                        }
-                        FinanceCharts.CategoryRing(breakdown, "${amount(report.expensesMinorUnits)} $baseCurrency")
-                        FinanceCharts.CategoryBreakdownBars(items = breakdown, isExpanded = { index ->
-                            expandedCategory == sortedCategories[index].key
-                        }, onCategoryClick = { index ->
-                            val category = sortedCategories[index].key
-                            expandedCategory = if (expandedCategory == category) null else category
-                        }, details = { index ->
-                            val category = sortedCategories[index].key
-                            if (expandedCategory == category) {
-                                report.expenseDetailsByCategory[category].orEmpty().forEach { detail ->
-                                    Column(Modifier.fillMaxWidth().padding(start = 12.dp, bottom = 8.dp)) {
-                                        Text(listOf(detail.owner, FinanceDateFormat.format(detail.date)).joinToString(" · "))
-                                        if (detail.comment.isNotBlank()) Text(detail.comment)
-                                        Text("${amount(detail.convertedMinorUnits)} $baseCurrency")
-                                        if (detail.original.currencyCode != baseCurrency) Text("${amount(detail.original.minorUnits)} ${detail.original.currencyCode}", style = MaterialTheme.typography.bodySmall)
-                                    }
+                            val breakdown = report.expensesByCategory.entries.sortedByDescending { it.value }.map { (category, value) ->
+                                val categoryId = categoryNamesById.entries.firstOrNull {
+                                    it.value.trim().equals(category.trim(), ignoreCase = true)
+                                }?.key
+                                val icon = categories.firstOrNull { it.id == categoryId }?.iconKey ?: "other"
+                                val share = if (report.expensesMinorUnits <= 0L) 0f
+                                    else (value.toDouble() / report.expensesMinorUnits).toFloat()
+                                CategoryBreakdownItem(category, value, share, icon)
+                            }
+                            ExpenseCategories(breakdown, report.expensesMinorUnits, baseCurrency,
+                                expandedCategory, { expandedCategory = it }) { index, color ->
+                                val category = breakdown[index]
+                                val entries = report.expenseDetailsByCategory[category.key].orEmpty()
+                                ExpensePreview(category, baseCurrency, color, entries,
+                                    memberCount = entries.map { it.owner }.distinct().size,
+                                    period = "${FinanceDateFormat.format(range.start)} – ${FinanceDateFormat.format(range.endExclusive.minusDays(1))}") { detail ->
+                                    ExpenseRow(detail.date, detail.convertedMinorUnits, baseCurrency,
+                                        detail.original, detail.comment, detail.owner)
                                 }
                             }
-                        })
                         }
                     }
                 }
@@ -349,5 +351,3 @@ private sealed interface RateDialogMode {
     data class Import(override val currencies: Set<String>) : RateDialogMode
     data class Rebase(override val currencies: Set<String>) : RateDialogMode
 }
-
-private fun amount(minorUnits: Long) = BigDecimal.valueOf(minorUnits, 2).setScale(2).toPlainString()

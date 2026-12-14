@@ -1,5 +1,9 @@
 # Finance Tracker — current product specification
 
+## Version 1.27 — proposed release
+
+The [1.27 specification](specs/version-1.27.md) defines the current branch behavior for Home, Operations, both reports, Settings and Profile. It supersedes earlier screen descriptions for those flows. The published baseline is 1.26. See [verification](testing-1.27.md).
+
 ## Version 1.26 — released December 13, 2026
 
 The currency and expense category pickers use non-editable Material 3 menu anchors. Personal and family reports resolve messages in the current app language. The application ID stays `com.personalfinance.tracker`, database schema stays at 3 and the minimum Android API is 26. An in-place 1.25 → 1.26 update must retain personal and family entries, rates, savings, profile, category icons, theme, Home layout, Operations selection and lock settings. See [verification](testing-1.26.md).

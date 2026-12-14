@@ -210,7 +210,7 @@ class FinanceTrackerAcceptanceTest {
         navigate(R.string.navigation_operations)
         awaitText(R.string.operation_empty)
         navigate(R.string.navigation_reports)
-        awaitText(R.string.reports_period)
+        awaitReportControl("report_period_toggle")
         navigate(R.string.navigation_more)
         ui.onNodeWithTag("open_PROFILE").performClick()
         awaitText(R.string.profile_title)
@@ -221,6 +221,11 @@ class FinanceTrackerAcceptanceTest {
         ui.onNodeWithText(text(R.string.welcome_title)).assertDoesNotExist()
     }
 
+    private val tabRole = androidx.compose.ui.test.SemanticsMatcher.expectValue(
+        androidx.compose.ui.semantics.SemanticsProperties.Role,
+        androidx.compose.ui.semantics.Role.Tab,
+    )
+
     @Test fun incomeCanBeCreatedEditedAndDeletedOnlyAfterConfirmation() {
         onboard()
         click(R.string.home_add_income)
@@ -230,29 +235,31 @@ class FinanceTrackerAcceptanceTest {
         fill(R.string.operation_amount, "123.45")
         saveTransaction()
         navigate(R.string.navigation_operations)
-        click(R.string.operation_income)
-        awaitLiteral("123.45 USD")
+        ui.onNode(hasText(text(R.string.operation_income)) and tabRole).performClick()
+        awaitLiteral("+123.45\u00a0USD")
         awaitLiteral("21-10-2026")
         var stored = runBlocking { repository.observeTransactions(null).first() }.single()
         val id = stored.id
         assertEquals(TransactionType.INCOME, stored.type)
         assertEquals(java.time.LocalDate.of(2026, 10, 21), stored.date)
         assertEquals(12345L, stored.money.minorUnits)
-        click(R.string.operation_edit)
+        ui.onNodeWithTag("operation_row_$id").performClick()
         awaitTransactionForm(R.string.operation_edit_title)
         fill(R.string.operation_amount, "87.65")
         saveTransaction()
-        click(R.string.operation_income)
-        awaitLiteral("87.65 USD")
+        ui.onNode(hasText(text(R.string.operation_income)) and tabRole).performClick()
+        awaitLiteral("+87.65\u00a0USD")
         stored = runBlocking { repository.observeTransactions(null).first() }.single()
         assertEquals(id, stored.id)
         assertEquals(8765L, stored.money.minorUnits)
+        ui.onNodeWithTag("operation_menu_$id").performClick()
         click(R.string.operation_delete)
         awaitText(R.string.operation_delete_title)
         assertEquals(1, runBlocking { repository.observeTransactions(null).first() }.size)
         click(R.string.operation_cancel)
-        awaitLiteral("87.65 USD")
+        awaitLiteral("+87.65\u00a0USD")
         assertEquals(1, runBlocking { repository.observeTransactions(null).first() }.size)
+        ui.onNodeWithTag("operation_menu_$id").performClick()
         click(R.string.operation_delete)
         awaitText(R.string.operation_delete_title)
         // The row and dialog both say Delete; restrict the action to the dialog subtree.
@@ -278,9 +285,9 @@ class FinanceTrackerAcceptanceTest {
             ).forEach { repository.saveTransaction(it) }
         }
         navigate(R.string.navigation_operations)
-        click(R.string.operation_income)
+        ui.onNode(hasText(text(R.string.operation_income)) and tabRole).performClick()
         awaitLiteral("Salary unique")
-        click(R.string.operation_search_open)
+        ui.onNodeWithTag("operation_search_toggle").performClick()
         fill(R.string.operation_search, "Salary unique")
         awaitLiteral("Salary unique")
         ui.onNodeWithText("Bonus unique").assertDoesNotExist()
@@ -291,7 +298,7 @@ class FinanceTrackerAcceptanceTest {
         awaitLiteral("Salary unique")
         ui.onNodeWithText("Bonus unique").assertDoesNotExist()
         fill(R.string.operation_search, "expense unique")
-        click(R.string.operation_expenses)
+        ui.onNode(hasText(text(R.string.operation_expenses)) and tabRole).performClick()
         awaitLiteral("Second expense unique")
         click(R.string.operation_all_categories)
         ui.onNode(
@@ -319,16 +326,16 @@ class FinanceTrackerAcceptanceTest {
             ))
             repository.saveGoal(SavingsGoal(target = Money(100_000, "USD"), saved = Money(25_000, "USD")))
         }
-        awaitLiteral("+800.00 USD")
-        ui.onNodeWithTag("home_month_balance").performScrollTo().assertIsDisplayed().assertTextEquals("+800.00 USD")
+        awaitLiteral("+800.00\u00a0USD")
+        ui.onNodeWithTag("home_month_balance").performScrollTo().assertIsDisplayed().assertTextEquals("+800.00\u00a0USD")
         val inBalanceCard = hasAnyAncestor(hasTestTag("home_balance_card"))
-        listOf(text(R.string.home_income), "1000.00 USD", text(R.string.home_expenses), "200.00 USD").forEach { label ->
+        listOf(text(R.string.home_income), "1,000.00\u00a0USD", text(R.string.home_expenses), "200.00\u00a0USD").forEach { label ->
             ui.onNode(hasText(label) and inBalanceCard).performScrollTo().assertIsDisplayed()
         }
         ui.onNodeWithText(text(R.string.home_latest)).performScrollTo().assertIsDisplayed()
-        ui.onNode(hasText("200.00 USD") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("home_block_latest")))
+        ui.onNode(hasText("−200.00\u00a0USD") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("home_block_latest")))
             .performScrollTo().assertIsDisplayed()
-        val progress = text(R.string.goal_progress, "250.00 USD", "1000.00 USD")
+        val progress = text(R.string.goal_progress, "250.00\u00a0USD", "1,000.00\u00a0USD")
         ui.onNodeWithText(progress).performScrollTo().assertIsDisplayed()
         ui.onNodeWithContentDescription(text(R.string.home_goal_progress, 25))
             .performScrollTo().assertIsDisplayed()
@@ -367,7 +374,7 @@ class FinanceTrackerAcceptanceTest {
         ui.onNodeWithText(label).performClick()
         saveTransaction()
         navigate(R.string.navigation_operations)
-        awaitLiteral("12.34 USD")
+        awaitLiteral("−12.34\u00a0USD")
         val stored = runBlocking { repository.observeTransactions(null).first() }.single()
         assertEquals(TransactionType.EXPENSE, stored.type)
         assertEquals(category.id, stored.categoryId)
@@ -384,7 +391,7 @@ class FinanceTrackerAcceptanceTest {
         ui.onNodeWithTag("profile_currency_USD").assertIsSelected()
         listOf("BYN", "RUB", "USD", "EUR").forEach { ui.onNodeWithTag("profile_currency_$it").assertExists() }
         ui.onNodeWithTag("profile_currency_EUR").performClick()
-        click(R.string.profile_save)
+        click(R.string.profile_save_changes)
         awaitProfile("ru", "EUR")
         // Locale changes recreate MainActivity; navigate again using its current resources.
         navigate(R.string.navigation_more)
@@ -394,7 +401,7 @@ class FinanceTrackerAcceptanceTest {
         ui.onNode(hasTestTag("profile_currency_picker") and hasText("EUR", substring = true)).assertIsDisplayed()
         assertEquals("Updated User", runBlocking { repository.observeProfile().first() }!!.name)
         ui.onNodeWithText("English").performClick()
-        click(R.string.profile_save)
+        click(R.string.profile_save_changes)
         awaitProfile("en", "EUR")
         scenario!!.recreate()
         navigate(R.string.navigation_more)
@@ -408,7 +415,7 @@ class FinanceTrackerAcceptanceTest {
     @Test fun goalShowsEmptyStateThenPersistsProgressWithoutInventingForecast() {
         onboard()
         awaitText(R.string.home_no_goal)
-        click(R.string.goal_open)
+        click(R.string.home_set_goal)
         awaitText(R.string.goal_create_hint)
         button(R.string.goal_save).assertIsNotEnabled()
         fill(R.string.goal_target, "1000", "USD")
@@ -476,8 +483,8 @@ class FinanceTrackerAcceptanceTest {
         awaitText(R.string.exchange_rate_title)
         ui.onNode(hasText(text(R.string.exchange_rate_label, "EUR", "USD")) and hasSetTextAction()).performTextReplacement("2")
         ui.onNodeWithText(text(R.string.exchange_rate_save)).performClick()
-        awaitLiteral("+175.00 USD")
-        awaitLiteral("−25.00 USD")
+        awaitLiteral("+175.00\u00a0USD")
+        awaitLiteral("−25.00\u00a0USD")
         awaitText(R.string.home_total_rate_hint)
     }
 
@@ -491,8 +498,8 @@ class FinanceTrackerAcceptanceTest {
                 TransactionType.EXPENSE, LocalDate.now(), Money(2500L, "USD"), "groceries"))
         }
         awaitText(R.string.home_total_balance)
-        awaitLiteral("+75.00 USD")
-        awaitLiteral("−25.00 USD")
+        awaitLiteral("+75.00\u00a0USD")
+        awaitLiteral("−25.00\u00a0USD")
         ui.onNodeWithText(text(R.string.home_add_expense)).assertIsDisplayed()
         ui.onNodeWithText(text(R.string.home_add_income)).assertIsDisplayed()
     }
@@ -540,6 +547,7 @@ class FinanceTrackerAcceptanceTest {
                 TransactionType.INCOME, first, Money(10000L, "USD"), null))
         }
         navigate(R.string.navigation_reports)
+        awaitReportControl("report_period_toggle").performClick()
         val available = text(R.string.reports_first_transaction, first.format(format))
         awaitLiteral(available)
         fill(R.string.reports_from, first.minusDays(1).format(format))
@@ -568,15 +576,15 @@ class FinanceTrackerAcceptanceTest {
             }
         }
         navigate(R.string.navigation_reports)
-        awaitText(R.string.reports_period)
+        awaitReportControl("report_period_toggle").performClick()
         // Apply an explicit range so this test does not depend on initial effect timing.
         fill(R.string.reports_to, LocalDate.now().plusDays(1)
             .format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-uuuu")))
         click(R.string.reports_apply)
         awaitText(R.string.reports_comparison)
         listOf(
-            Triple(R.string.chart_income, R.string.chart_selected_period, "2000.00"),
-            Triple(R.string.chart_income, R.string.chart_previous_period, "1000.00"),
+            Triple(R.string.chart_income, R.string.chart_selected_period, "2,000.00"),
+            Triple(R.string.chart_income, R.string.chart_previous_period, "1,000.00"),
             Triple(R.string.chart_expense, R.string.chart_selected_period, "400.00"),
             Triple(R.string.chart_expense, R.string.chart_previous_period, "100.00"),
         ).forEach { (metric, period, amount) ->
@@ -600,6 +608,7 @@ class FinanceTrackerAcceptanceTest {
         ui.onNodeWithText(text(R.string.reports_no_expenses)).performScrollTo().assertIsDisplayed()
         ui.onNodeWithContentDescription(text(R.string.chart_category_breakdown)).assertDoesNotExist()
         ui.onNodeWithContentDescription(text(R.string.chart_income_expense_comparison)).assertDoesNotExist()
+        awaitReportControl("report_export_menu").performClick()
         button(R.string.reports_export_csv).assertIsEnabled()
     }
 
@@ -635,16 +644,12 @@ class FinanceTrackerAcceptanceTest {
     @Test fun reportExportLaunchesCreateDocumentAndCancelReturnsToReport() {
         onboard()
         navigate(R.string.navigation_reports)
-        awaitText(R.string.reports_period)
-        ui.waitUntil(10_000) {
-            ui.onAllNodes(hasText(text(R.string.reports_export_csv)) and
-                androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitReportControl("report_export_menu").performClick()
         launchPickerAndCancel(R.string.reports_export_csv, Intent.ACTION_CREATE_DOCUMENT) { intent ->
             assertEquals("text/csv", intent.type)
             assertTrue(intent.getStringExtra(Intent.EXTRA_TITLE)!!.endsWith(".csv"))
         }
-        awaitText(R.string.reports_export_csv)
+        awaitReportControl("report_export_menu")
     }
 
     @Test fun familyImportLaunchesOpenDocumentAndCancelKeepsEmptyState() {
@@ -679,10 +684,7 @@ class FinanceTrackerAcceptanceTest {
         }
 
         navigate(R.string.navigation_reports)
-        ui.waitUntil(10_000) {
-            ui.onAllNodes(hasText(text(R.string.reports_export_csv)) and androidx.compose.ui.test.isEnabled())
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitReportControl("report_export_menu").performClick()
         val destination = createTemporaryCsv("report", ByteArray(0))
         launchPickerAndReturnUri(R.string.reports_export_csv, Intent.ACTION_CREATE_DOCUMENT, destination) { intent ->
             assertEquals("text/csv", intent.type)
@@ -1010,7 +1012,7 @@ class FinanceTrackerAcceptanceTest {
         click(R.string.exchange_rate_save)
         awaitLiteral(text(R.string.family_import_done, 3, 0))
         ui.onNodeWithText(owner).performScrollTo().assertIsDisplayed()
-        listOf(R.string.chart_income to "2000.00", R.string.chart_expense to "800.00").forEach { (metric, amount) ->
+        listOf(R.string.chart_income to "2,000.00", R.string.chart_expense to "800.00").forEach { (metric, amount) ->
             ui.onNodeWithContentDescription(text(R.string.chart_value_description, text(metric), owner, amount))
                 .performScrollTo().assertIsDisplayed()
         }
@@ -1034,7 +1036,7 @@ class FinanceTrackerAcceptanceTest {
         click(R.string.family_clear_confirm)
         ui.waitUntil(10_000) { runBlocking { app.container.familyRepository.observeFamilyTransactions(
             PeriodRange(LocalDate.now().withDayOfMonth(1), LocalDate.now().plusDays(1))).first().isEmpty() } }
-        awaitLiteral("123.00 USD")
+        awaitLiteral("123.00\u00a0USD")
         val remainingPersonal = runBlocking { repository.observeTransactions(null).first() }
         assertEquals(listOf(personalId), remainingPersonal.map { it.id })
         assertEquals("Personal must remain", remainingPersonal.single().comment)
@@ -1064,7 +1066,10 @@ class FinanceTrackerAcceptanceTest {
 
     private fun onboard() {
         fill(R.string.profile_name, "Acceptance User")
-        click(R.string.welcome_continue)
+        // The soft keyboard can still be resizing the window after hideSoftInputFromWindow.
+        // Wait for dismissal before clicking the centered Continue button.
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        button(R.string.welcome_continue).performScrollTo().assertIsEnabled().assertIsDisplayed().performClick()
         awaitText(R.string.home_balance)
     }
 
@@ -1125,6 +1130,12 @@ class FinanceTrackerAcceptanceTest {
     }
 
     private fun awaitText(@StringRes resource: Int) = awaitLiteral(text(resource))
+
+    private fun awaitReportControl(tag: String): androidx.compose.ui.test.SemanticsNodeInteraction {
+        val matcher = hasTestTag(tag) and androidx.compose.ui.test.isEnabled()
+        ui.waitUntil(15_000) { ui.onAllNodes(matcher).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+        return ui.onNode(matcher).performScrollTo().assertIsDisplayed()
+    }
 
     private fun awaitLiteral(value: String) {
         try { ui.waitUntil(10_000) { ui.onAllNodesWithText(value).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() } }
