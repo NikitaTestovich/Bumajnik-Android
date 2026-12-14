@@ -13,6 +13,19 @@ class OperationSearchTest {
         FinanceTransaction("2", "Demo", TransactionType.EXPENSE, LocalDate.of(2026, 9, 1), Money(7000, "BYN"), "food", "Магазин"),
     )
 
+    @Test fun findsDisplayedAmountsWithGroupingSignAndOptionalCurrency() {
+        val expense = entries.first().copy(money = Money(123456, "USD"))
+        val income = expense.copy(id = "3", type = TransactionType.INCOME, categoryId = null)
+        val rows = listOf(expense, income)
+        listOf("1,234.56", "1 234,56", "1\u00a0234,56", "1\u202f234,56\u00a0USD").forEach {
+            assertEquals(rows, filterOperations(rows, it, null))
+            assertEquals(listOf(expense), filterOperations(rows, "−$it", null))
+            assertEquals(listOf(income), filterOperations(rows, "+$it", null))
+        }
+        assertEquals(emptyList<FinanceTransaction>(), filterOperations(rows, "1,234.56 EUR", null))
+        assertEquals(listOf(expense), filterOperations(rows, "1,234.56 usd", "health"))
+    }
+
     @Test fun matchesCommentDateAndDecimalComma() {
         listOf("ВРАЧ", "12-10-2026", "123,45").forEach {
             assertEquals(listOf("1"), filterOperations(entries, it, null).map { row -> row.id })
