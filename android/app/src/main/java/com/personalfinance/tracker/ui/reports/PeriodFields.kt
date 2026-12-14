@@ -32,11 +32,11 @@ internal fun PeriodFields(
 ) {
     val from = remember { FocusRequester() }
     val through = remember { FocusRequester() }
-    LaunchedEffect(error, startError) {
-        if (error != null) (if (startError) from else through).requestFocus()
-    }
     val hint = stringResource(R.string.reports_date_format)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
+        LaunchedEffect(error, startError) {
+            if (error != null) (if (startError) from else through).requestFocus()
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
