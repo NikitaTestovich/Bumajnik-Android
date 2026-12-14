@@ -1,5 +1,17 @@
 # Finance Tracker for Android
 
+## In development · 1.27
+
+Home shows how much of this month’s income you have spent. In Operations, search results recalculate the daily totals in each original currency. In either report, tap a category for a preview and open its full purchase list without losing your place.
+
+[What changes in 1.27](docs/specs/version-1.27.md) · [Test status](docs/testing-1.27.md)
+
+| Home | Operations | Family purchases |
+| --- | --- | --- |
+| <img src="docs/screenshots/1.27/home-en.png" alt="Monthly spending share and latest income" width="220"> | <img src="docs/screenshots/1.27/operations.png" alt="Expenses with daily subtotals" width="220"> | <img src="docs/screenshots/1.27/family-category.png" alt="Individual purchases within the groceries category" width="220"> |
+
+These emulator captures use synthetic data. Imported names and comments retain their original language.
+
 ## Version 1.26 — released December 13, 2026
 
 [Download Bumajnik 1.26 for Android](https://github.com/NikitaTestovich/Bumajnik-Android/releases/download/v1.26/finance-tracker-vc11.apk) · [Release notes](https://github.com/NikitaTestovich/Bumajnik-Android/releases/tag/v1.26) · [Test results](docs/testing-1.26.md)

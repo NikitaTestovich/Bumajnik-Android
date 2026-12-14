@@ -1,4 +1,19 @@
-# Test coverage inventory for version 1.24
+# Test coverage inventory for version 1.27
+
+The table below tracks changed flows. The original feature inventory follows as a historical baseline. Execution status, environment constraints and remaining checks are recorded in [the 1.27 report](testing-1.27.md).
+
+| Behavior | Automated coverage |
+| --- | --- |
+| Monthly share, zero income, excess, signed latest entries, theme colors and localization | HomeJournal127Test, HomeJournal127UiTest, JournalJourneyTest, HomeAllTimeTest |
+| Filtered day totals, grouped amounts, multiple currencies and tab selection | OperationDayTest, OperationSearchTest, OperationsSelectionTest, OperationsTabAccessibilityTest |
+| Repeated saves, recovery after failure, edit, deletion and overflow | TransactionSaveConcurrencyTest, FinanceTrackerAcceptanceTest, CategoryAcceptanceTest, IncomeCommentAcceptanceTest |
+| Period validation, focus, restoration and export | PeriodFieldsTest, ReportsViewModelTest, ReportExportRecreationTest |
+| Personal and family categories, preview thresholds, long lists and layout | CategoryDrilldownTest, ReportExpenseDetailTest, ResponsiveChartTest, FixtureScreenshotsTest |
+| Settings, version, name validation, language, theme, draft and navigation | ProfileSectionsTest, ThemeRealScreensTest, ReleaseThemeJourneyTest |
+| Data and preferences after upgrade or restart | Upgrade117To120Test in seed/verify mode, HomeProcessRestartTest, CategoryIconProcessRestartTest, OperationsProcessRestartTest |
+| CI dispatch | Compare PR and main jobs in android-pr.yml. Verify both run URLs and commit SHAs on GitHub after publication of the branch and merge. |
+
+## Baseline inventory for version 1.24
 
 This inventory maps the principal functions in the product specification to existing automated tests and records known limits; it is not a claim that all combinations or devices are tested. Unit tests run in the PR workflow. The PR workflow runs a three-class Android smoke suite; the full Android suite and special scenarios are recorded separately in `testing-1.24.md`.
 

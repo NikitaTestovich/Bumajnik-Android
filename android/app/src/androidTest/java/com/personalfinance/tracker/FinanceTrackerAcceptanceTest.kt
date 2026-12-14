@@ -1066,7 +1066,10 @@ class FinanceTrackerAcceptanceTest {
 
     private fun onboard() {
         fill(R.string.profile_name, "Acceptance User")
-        click(R.string.welcome_continue)
+        // The soft keyboard can still be resizing the window after hideSoftInputFromWindow.
+        // Wait for dismissal before clicking the centered Continue button.
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        button(R.string.welcome_continue).performScrollTo().assertIsEnabled().assertIsDisplayed().performClick()
         awaitText(R.string.home_balance)
     }
 
