@@ -94,10 +94,14 @@ fun FamilyScreen(onBack: () -> Unit) {
         category.id to if (profile?.languageTag == "ru") category.nameRu ?: category.nameEn.orEmpty()
         else category.nameEn ?: category.nameRu.orEmpty()
     }
-    val report = if (missingRates.isEmpty()) FamilyReportCalculator.calculate(
-        rows, personalTransactions, baseCurrency, savedRates, categoryNamesById,
-        if (profile?.languageTag == "ru") "Без категории" else "Uncategorized",
-    ) else null
+    val report = if (missingRates.isNotEmpty()) null else try {
+        FamilyReportCalculator.calculate(
+            rows, personalTransactions, baseCurrency, savedRates, categoryNamesById,
+            if (profile?.languageTag == "ru") "Без категории" else "Uncategorized",
+        )
+    } catch (_: ArithmeticException) {
+        null
+    }
     val scope = rememberCoroutineScope()
     val manager = remember(container.familyRepository, context) {
         FamilyImportManager(container.familyRepository) { uri ->
@@ -194,7 +198,9 @@ fun FamilyScreen(onBack: () -> Unit) {
                 OutlinedButton(onClick = { rateDialogMode = RateDialogMode.Rebase(missingRates) }) {
                     Text(stringResource(R.string.exchange_rate_open))
                 }
-            } else if (report != null) {
+            } else if (report == null) {
+                Text(stringResource(R.string.total_overflow), color = MaterialTheme.colorScheme.error)
+            } else {
                 val accent = balanceAccentColors(LocalAppTheme.current)
                 Card(
                     modifier = Modifier.fillMaxWidth(),

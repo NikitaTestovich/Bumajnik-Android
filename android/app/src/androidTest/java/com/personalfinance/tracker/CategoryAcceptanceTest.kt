@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.personalfinance.tracker.data.csv.PersonalBackupManager
 import com.personalfinance.tracker.domain.model.*
 import com.personalfinance.tracker.domain.money.Money
+import com.personalfinance.tracker.ui.family.FamilyScreen
 import com.personalfinance.tracker.ui.operations.TransactionFormScreen
 import com.personalfinance.tracker.ui.operations.TransactionFormViewModel
 import com.personalfinance.tracker.ui.operations.TransactionSaveResult
@@ -58,6 +59,33 @@ class CategoryAcceptanceTest {
             {}, {}, {}, {})
     }
     private fun awaitTag(tag: String) = ui.waitUntil(10000) { ui.onAllNodesWithTag(tag).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+
+    @Test fun familyOverflowShowsNoRatePromptAndRecoversAfterIncomeEdit() {
+        val large = FinanceTransaction(
+            UUID.randomUUID().toString(), "Category Demo", TransactionType.INCOME,
+            LocalDate.now(), Money(Long.MAX_VALUE, "USD"), null,
+        )
+        runBlocking {
+            repository.saveTransaction(large)
+            repository.saveTransaction(large.copy(id = UUID.randomUUID().toString(), money = Money(1, "USD")))
+        }
+        val context = instrumentation.targetContext
+        val error = context.getString(R.string.total_overflow)
+        ui.setContent { FinanceTheme { FamilyScreen {} } }
+        ui.waitUntil(10000) { ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText(error).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(context.getString(R.string.exchange_rate_open)).assertDoesNotExist()
+        ui.onNodeWithText(context.getString(R.string.family_totals)).assertDoesNotExist()
+
+        runBlocking { repository.saveTransaction(large.copy(money = Money(2000, "USD"))) }
+        // The fixture includes a 15.00 expense. Corrected income is 20.01.
+        val expected = com.personalfinance.tracker.ui.common.moneyText(
+            501L, context.resources.configuration.locales[0], "USD", signed = true,
+        )
+        ui.waitUntil(10000) { ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText(expected).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(error).assertDoesNotExist()
+    }
 
     @Test fun monthlyOverflowKeepsHistoryEditableAndClearsAfterCorrection() {
         val original = runBlocking { repository.observeTransactions(null).first().single() }
