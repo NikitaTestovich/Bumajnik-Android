@@ -1,6 +1,8 @@
 # Finance Tracker — user guide
 
-## Version 1.27 — in development
+## Version 1.27 — released December 14, 2026
+
+Check for updates in Settings or [download the signed APK](https://github.com/NikitaTestovich/Bumajnik-Android/releases/download/v1.27/finance-tracker-vc12.apk). Install it over the previous release without uninstalling the app.
 
 - **Home.** The balance card shows the share of this month’s income spent and how much you went over, if applicable. With zero income the percentage is hidden. A circled plus marks income and a circled minus marks an expense in the latest entry.
 - **Operations.** Tap the magnifier and enter a date, amount or part of a comment. For expenses, you can also select a category. Daily totals reflect matching entries, with a separate sum for each currency. Search leaves the monthly total unchanged.

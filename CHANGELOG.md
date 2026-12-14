@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.27 — unreleased
+## 1.27 — released December 14, 2026
 
 - Home shows spending as a share of income and marks the latest income or expense with a circled plus or minus.
 - Operations groups entries by date, totals filtered entries by currency and guards against repeated saves. Tap an entry to edit or use its menu.

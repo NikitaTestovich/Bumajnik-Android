@@ -1,6 +1,6 @@
 # Bumajnik 1.27 · Screen behavior
 
-Development branch, version code 12. Baseline 1.26 (11). The package, signing identity for compatible releases, Room schema, original transaction values, CSV columns and backup formats stay unchanged.
+Released December 14, 2026, version code 12. Baseline 1.26 (11). The package, signing identity for compatible releases, Room schema, original transaction values, CSV columns and backup formats stay unchanged.
 
 ## Home
 

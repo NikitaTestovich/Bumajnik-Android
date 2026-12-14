@@ -1,6 +1,6 @@
 # Finance Tracker for Android
 
-## Version 1.27 — development build
+## Version 1.27 — released December 14, 2026
 
 Version code 12. The application ID, SDK requirements and Room schema are unchanged. Run the debug and test builds with JDK 21. Android CI now runs for pull requests and pushes to main. Check the merged commit separately before signing. See [the verification record](../docs/testing-1.27.md).
 
