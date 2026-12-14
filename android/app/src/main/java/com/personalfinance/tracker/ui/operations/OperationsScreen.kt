@@ -60,6 +60,7 @@ import com.personalfinance.tracker.domain.model.TransactionType
 import com.personalfinance.tracker.domain.money.ExchangeRateService
 import com.personalfinance.tracker.domain.summary.PeriodSummary
 import com.personalfinance.tracker.domain.summary.SummaryService
+import com.personalfinance.tracker.ui.summary.summarizeOrNullOnOverflow
 import com.personalfinance.tracker.domain.time.FinanceDateFormat
 import com.personalfinance.tracker.ui.categories.CategoryIcon
 import com.personalfinance.tracker.ui.common.FinanceIcon
@@ -101,6 +102,7 @@ fun OperationsScreen(
     }.collectAsState(initial = emptyMap())
     val exchangeRateService = remember(rateRepository) { ExchangeRateService(rateRepository) }
     val summaryService = remember(repository) { SummaryService(repository) }
+    var overflow by remember(baseCurrency) { mutableStateOf(false) }
     var summary by remember(baseCurrency) { mutableStateOf<PeriodSummary?>(null) }
     var missingCurrencies by remember(baseCurrency) { mutableStateOf<Set<String>>(emptySet()) }
     var showRateDialog by rememberSaveable { mutableStateOf(false) }
@@ -125,11 +127,12 @@ fun OperationsScreen(
         val rates = exchangeRateService.getRates(period, currentProfile.baseCurrency, currencies)
         missingCurrencies = currencies - rates.keys
         summary = if (missingCurrencies.isEmpty()) {
-            summaryService.summarize(period, currentProfile.baseCurrency, rates)
+            summaryService.summarizeOrNullOnOverflow(period, currentProfile.baseCurrency, rates)
         } else {
             showRateDialog = true
             null
         }
+        overflow = summary == null && missingCurrencies.isEmpty()
     }
 
     Scaffold(
@@ -208,8 +211,13 @@ fun OperationsScreen(
                     }
                     item(key = "month") {
                         val total = if (selectedType == TransactionType.INCOME) summary?.income else summary?.expense
-                        OperationsMonthTotal(baseCurrency, total?.minorUnits, missingCurrencies.isNotEmpty()) {
-                            showRateDialog = true
+                        if (overflow) {
+                            Text(stringResource(R.string.total_overflow), Modifier.testTag("operation_month_overflow"),
+                                color = MaterialTheme.colorScheme.error)
+                        } else {
+                            OperationsMonthTotal(baseCurrency, total?.minorUnits, missingCurrencies.isNotEmpty()) {
+                                showRateDialog = true
+                            }
                         }
                     }
                     if (days.isEmpty()) {
@@ -380,10 +388,10 @@ private fun OperationsMonthTotal(
             Text(stringResource(R.string.operation_need_rates, baseCurrency), color = MaterialTheme.colorScheme.error)
             TextButton(onClick = onOpenRates) { Text(stringResource(R.string.exchange_rate_open)) }
         }
-    } else {
+    } else if (minorUnits != null) {
         OperationsTotalHeading(
             label = stringResource(R.string.operation_month_total),
-            amounts = listOf(formatMoney(minorUnits ?: 0L, baseCurrency)),
+            amounts = listOf(formatMoney(minorUnits, baseCurrency)),
             modifier = Modifier.padding(vertical = 8.dp),
             day = false,
         )

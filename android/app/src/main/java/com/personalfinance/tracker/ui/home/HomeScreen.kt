@@ -130,6 +130,8 @@ fun HomeScreen(
             HomeBlock.SUMMARY -> {
             if (current == null) {
                 androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else if (current.monthOverflow) {
+                Text(stringResource(R.string.total_overflow), color = MaterialTheme.colorScheme.error)
             } else if (summary == null) {
                 Text(
                     stringResource(R.string.home_need_rates, baseCurrency),
@@ -168,7 +170,10 @@ fun HomeScreen(
                         HorizontalDivider(Modifier.padding(vertical = 2.dp), color = accent.foreground.copy(alpha = 0.45f))
 
                         val total = current.allTimeBalance
-                        if (total == null) {
+                        if (total == null && current.allTimeMissingCurrencies.isEmpty()) {
+                            Text(stringResource(R.string.home_total_balance), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.total_overflow), color = accent.foreground)
+                        } else if (total == null) {
                             Text(stringResource(R.string.home_total_balance), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.home_total_needs_rates), color = accent.foreground)
                             Button(
@@ -247,7 +252,9 @@ fun HomeScreen(
                 }
             }
             }
-            HomeBlock.EXPENSES -> MonthlyExpensesWidget(current?.expenses.orEmpty(), baseCurrency, profile?.languageTag ?: "en", current == null || current.missingCurrencies.isNotEmpty(), { showRateDialog = true })
+            HomeBlock.EXPENSES -> if (current?.monthOverflow == true) {
+                Text(stringResource(R.string.total_overflow), color = MaterialTheme.colorScheme.error)
+            } else MonthlyExpensesWidget(current?.expenses.orEmpty(), baseCurrency, profile?.languageTag ?: "en", current == null || current.missingCurrencies.isNotEmpty(), { showRateDialog = true })
             }
             }
             }

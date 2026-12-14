@@ -258,6 +258,7 @@ fun ReportsScreen() {
                         R.string.reports_error_before_first,
                         current.firstTransactionDate?.let(FinanceDateFormat::format).orEmpty(),
                     )
+                    ReportError.TotalOverflow -> stringResource(R.string.total_overflow)
                     ReportError.InvalidRange -> stringResource(R.string.reports_error_range)
                 }
                 Text(message, color = MaterialTheme.colorScheme.error)

@@ -37,6 +37,28 @@ class HomeAllTimeTest {
   vm.saveRates("USD",mapOf("EUR" to BigDecimal("2")))
   assertEquals(2000L,vm.load("USD").allTimeBalance?.minorUnits)
  }
+ @Test fun overflowLeavesHistoryAvailableAndRecoversAfterEdit() = runBlocking {
+  val repo = FakeFinanceRepository()
+  val date = LocalDate.of(2026, 10, 10)
+  val vm = HomeViewModel(repo, ExchangeRateService(TestRates()), SummaryService(repo)) { date }
+  val large = FinanceTransaction("1", "Demo", TransactionType.EXPENSE, date, Money(Long.MAX_VALUE, "USD"), "food")
+  repo.saveTransaction(large)
+  val cent = large.copy(id = "2", money = Money(1, "USD"))
+  repo.saveTransaction(cent)
+  val state = vm.load("USD")
+  assertTrue(state.monthOverflow)
+  assertNull(state.allTimeBalance)
+  assertTrue(state.expenses.isEmpty())
+  assertEquals("2", state.latestTransaction?.id)
+  repo.saveTransaction(cent.copy(date = date.minusMonths(1)))
+  val historical = vm.load("USD")
+  assertEquals(Long.MAX_VALUE, historical.summary?.expense?.minorUnits)
+  assertNull(historical.allTimeBalance)
+  assertTrue(historical.allTimeMissingCurrencies.isEmpty())
+  repo.saveTransaction(large.copy(money = Money(100, "USD")))
+  assertEquals(-101L, vm.load("USD").allTimeBalance?.minorUnits)
+ }
+
  private class TestRates:RateRepository {
   val data=MutableStateFlow<Map<String,BigDecimal>>(emptyMap())
   override fun ratesFor(range:PeriodRange,baseCurrency:String):Flow<Map<String,BigDecimal>> = data

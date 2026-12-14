@@ -59,6 +59,29 @@ class CategoryAcceptanceTest {
     }
     private fun awaitTag(tag: String) = ui.waitUntil(10000) { ui.onAllNodesWithTag(tag).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
 
+    @Test fun monthlyOverflowKeepsHistoryEditableAndClearsAfterCorrection() {
+        val original = runBlocking { repository.observeTransactions(null).first().single() }
+        val large = original.copy(money = Money(Long.MAX_VALUE, "USD"))
+        runBlocking {
+            repository.saveTransaction(large)
+            repository.saveTransaction(original.copy(id = UUID.randomUUID().toString(), money = Money(1, "USD")))
+        }
+        var edited: FinanceTransaction? = null
+        ui.setContent { FinanceTheme { OperationsScreen(emptyList(), "en", {}, { edited = it }) } }
+        awaitTag("operation_month_overflow")
+        ui.onNodeWithTag("operation_history").performScrollToNode(hasTestTag("operation_row_$expenseId"))
+        ui.onNodeWithTag("operation_row_$expenseId").performClick()
+        ui.runOnIdle { assertEquals(expenseId, edited?.id) }
+        runBlocking { repository.saveTransaction(original) }
+        ui.onNodeWithTag("operation_history").performScrollToIndex(0)
+        val locale = instrumentation.targetContext.resources.configuration.locales[0]
+        val expected = com.personalfinance.tracker.ui.common.moneyText(1501L, locale, "USD")
+        ui.waitUntil(10000) {
+            ui.onAllNodesWithTag("operation_month_overflow").fetchSemanticsNodes().isEmpty() &&
+                ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     @Test fun renameIconArchiveAndEditHistoricalExpense() {
         var screen by mutableStateOf(0)
         var saved = false

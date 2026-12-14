@@ -8,6 +8,7 @@ import com.personalfinance.tracker.domain.money.ExchangeRateService
 import com.personalfinance.tracker.domain.money.Money
 import com.personalfinance.tracker.domain.summary.PeriodSummary
 import com.personalfinance.tracker.domain.summary.SummaryService
+import com.personalfinance.tracker.ui.summary.summarizeOrNullOnOverflow
 import java.math.BigDecimal
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -23,7 +24,9 @@ data class HomeUiState(
     val allTimeBalance: Money? = null,
     val allTimeMissingCurrencies: Set<String> = emptySet(),
     val allTimeUsesConversion: Boolean = false,
-)
+) {
+    val monthOverflow: Boolean get() = summary == null && missingCurrencies.isEmpty()
+}
 
 class HomeViewModel(
     private val repository: FinanceRepository,
@@ -46,20 +49,20 @@ class HomeViewModel(
         val missing = sourceCurrencies - rates.keys
         val allMissing = allCurrencies - rates.keys
         val summary = if (missing.isEmpty()) {
-            summaryService.summarize(range, baseCurrency, rates)
+            summaryService.summarizeOrNullOnOverflow(range, baseCurrency, rates)
         } else {
             null
         }
         val allRange = if (allTransactions.isEmpty()) range else PeriodRange(
             allTransactions.minOf { it.date }, allTransactions.maxOf { it.date }.plusDays(1),
         )
-        val allBalance = if (allMissing.isEmpty()) summaryService.summarize(allRange, baseCurrency, rates).balance else null
+        val allBalance = if (allMissing.isEmpty()) summaryService.summarizeOrNullOnOverflow(allRange, baseCurrency, rates)?.balance else null
         return HomeUiState(
             summary = summary,
             latestTransaction = allTransactions.firstOrNull(),
             goal = repository.observeGoal().first(),
             missingCurrencies = missing,
-            expenses = if (missing.isEmpty()) expenseBreakdown(periodTransactions, repository.observeCategories().first(), languageTag, baseCurrency, rates) else emptyList(),
+            expenses = if (summary != null) expenseBreakdown(periodTransactions, repository.observeCategories().first(), languageTag, baseCurrency, rates) else emptyList(),
             allTimeBalance = allBalance,
             allTimeMissingCurrencies = allMissing,
             allTimeUsesConversion = allCurrencies.any { it != baseCurrency },
