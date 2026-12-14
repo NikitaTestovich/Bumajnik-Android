@@ -1,8 +1,8 @@
 # Finance Tracker — current product specification
 
-## Version 1.27 — proposed release
+## Version 1.27 — released December 14, 2026
 
-The [1.27 specification](specs/version-1.27.md) defines the current branch behavior for Home, Operations, both reports, Settings and Profile. It supersedes earlier screen descriptions for those flows. The published baseline is 1.26. See [verification](testing-1.27.md).
+The [1.27 specification](specs/version-1.27.md) defines the released behavior for Home, Operations, both reports, Settings and Profile. It supersedes earlier screen descriptions for those flows. See [verification](testing-1.27.md).
 
 ## Version 1.26 — released December 13, 2026
 
