@@ -348,7 +348,9 @@ internal fun ReportComparison(current: ReportUiState, currency: String) {
                 add(FinanceBar(selectedLabel, value, color))
                 if (!zero && prior != null) add(FinanceBar(previousLabel, prior, color.copy(alpha = .45f)))
             }
-            FinanceCharts.GroupedColumnChart(
+            if (summary.income.minorUnits != 0L || summary.expense.minorUnits != 0L ||
+                (previous != null && !zero)
+            ) FinanceCharts.GroupedColumnChart(
                 groups = listOf(
                     FinanceBarGroup(stringResource(R.string.chart_income),
                         bars(summary.income.minorUnits, previous?.income?.minorUnits, financeColors.income)),

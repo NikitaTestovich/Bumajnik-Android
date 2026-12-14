@@ -221,6 +221,11 @@ class FinanceTrackerAcceptanceTest {
         ui.onNodeWithText(text(R.string.welcome_title)).assertDoesNotExist()
     }
 
+    private val tabRole = androidx.compose.ui.test.SemanticsMatcher.expectValue(
+        androidx.compose.ui.semantics.SemanticsProperties.Role,
+        androidx.compose.ui.semantics.Role.Tab,
+    )
+
     @Test fun incomeCanBeCreatedEditedAndDeletedOnlyAfterConfirmation() {
         onboard()
         click(R.string.home_add_income)
@@ -230,7 +235,7 @@ class FinanceTrackerAcceptanceTest {
         fill(R.string.operation_amount, "123.45")
         saveTransaction()
         navigate(R.string.navigation_operations)
-        click(R.string.operation_income)
+        ui.onNode(hasText(text(R.string.operation_income)) and tabRole).performClick()
         awaitLiteral("+123.45\u00a0USD")
         awaitLiteral("21-10-2026")
         var stored = runBlocking { repository.observeTransactions(null).first() }.single()
@@ -242,7 +247,7 @@ class FinanceTrackerAcceptanceTest {
         awaitTransactionForm(R.string.operation_edit_title)
         fill(R.string.operation_amount, "87.65")
         saveTransaction()
-        click(R.string.operation_income)
+        ui.onNode(hasText(text(R.string.operation_income)) and tabRole).performClick()
         awaitLiteral("+87.65\u00a0USD")
         stored = runBlocking { repository.observeTransactions(null).first() }.single()
         assertEquals(id, stored.id)
@@ -280,7 +285,7 @@ class FinanceTrackerAcceptanceTest {
             ).forEach { repository.saveTransaction(it) }
         }
         navigate(R.string.navigation_operations)
-        click(R.string.operation_income)
+        ui.onNode(hasText(text(R.string.operation_income)) and tabRole).performClick()
         awaitLiteral("Salary unique")
         ui.onNodeWithTag("operation_search_toggle").performClick()
         fill(R.string.operation_search, "Salary unique")
@@ -293,7 +298,7 @@ class FinanceTrackerAcceptanceTest {
         awaitLiteral("Salary unique")
         ui.onNodeWithText("Bonus unique").assertDoesNotExist()
         fill(R.string.operation_search, "expense unique")
-        click(R.string.operation_expenses)
+        ui.onNode(hasText(text(R.string.operation_expenses)) and tabRole).performClick()
         awaitLiteral("Second expense unique")
         click(R.string.operation_all_categories)
         ui.onNode(

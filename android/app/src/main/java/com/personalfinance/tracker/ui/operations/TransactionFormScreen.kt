@@ -57,6 +57,7 @@ import com.personalfinance.tracker.domain.model.TransactionType
 import com.personalfinance.tracker.ui.categories.CategoryIcon
 import com.personalfinance.tracker.ui.common.DatePickerField
 import com.personalfinance.tracker.ui.theme.FinanceButton as Button
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -214,7 +215,7 @@ fun TransactionFormScreen(
                         if (draftToSave != null && !isSaving) {
                             isSaving = true
                             errorResult = null
-                            scope.launch {
+                            scope.launch(Dispatchers.Main.immediate) {
                                 val result = viewModel.save(
                                     transactionId = draftToSave.id,
                                     type = draftToSave.type,

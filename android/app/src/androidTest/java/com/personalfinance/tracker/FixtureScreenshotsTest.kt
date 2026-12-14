@@ -36,7 +36,7 @@ class FixtureScreenshotsTest {
         val repo = app.container.financeRepository
         val screen = mutableIntStateOf(0)
         fun fixture(index: Int) = inst.context.assets.open("fixtures-120/person-$index.csv").use { it.readBytes() }
-        fun save(name: String) {
+        fun save(name: String, dialog: Boolean = false) {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, name)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
@@ -44,7 +44,7 @@ class FixtureScreenshotsTest {
             }
             val uri = checkNotNull(app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
             checkNotNull(app.contentResolver.openOutputStream(uri)).use { stream ->
-                ui.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, stream)
+                (if (dialog) ui.onNode(isDialog()) else ui.onRoot()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, stream)
             }
         }
         try {
@@ -74,14 +74,16 @@ class FixtureScreenshotsTest {
             ui.onNode(hasText(app.getString(R.string.reports_from)) and hasSetTextAction()).performTextReplacement("01-07-2026")
             ui.onNode(hasText(app.getString(R.string.reports_to)) and hasSetTextAction()).performTextReplacement("30-09-2026")
             ui.onNodeWithText(app.getString(R.string.reports_apply)).performClick()
+            ui.waitUntil(15000) { ui.onAllNodes(hasContentDescription("Продукты", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText(app.getString(R.string.reports_categories)).performScrollTo().assertIsDisplayed()
             ui.onAllNodes(hasContentDescription("Продукты", substring = true)).onFirst().performScrollTo().assertIsDisplayed()
             save("personal-report-v3.png")
             ui.onAllNodes(hasContentDescription("Продукты", substring = true)).onFirst().performClick()
             ui.onNodeWithTag("report_show_all").performScrollTo().assertIsDisplayed().performClick()
             ui.onNodeWithTag("report_all_expenses").performScrollToNode(hasText("Покупка 11, \"пример\""))
-            ui.onNodeWithText("Покупка 11, \"пример\"").assertIsDisplayed()
-            save("personal-expanded-120.png")
+            ui.onAllNodesWithText("Покупка 11, \"пример\"").onFirst().assertIsDisplayed()
+            save("personal-expanded-120.png", dialog = true)
+            ui.onNodeWithTag("report_list_back").performClick()
             ui.runOnIdle { screen.intValue = 2 }
             ui.waitUntil(15000) { ui.onAllNodesWithText(app.getString(R.string.family_apply)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
             ui.onNode(hasText(app.getString(R.string.family_from)) and hasSetTextAction()).performTextReplacement("01-07-2026")
@@ -94,8 +96,9 @@ class FixtureScreenshotsTest {
             ui.onAllNodes(hasContentDescription("Продукты", substring = true)).onFirst().performClick()
             ui.onNodeWithTag("report_show_all").performScrollTo().assertIsDisplayed().performClick()
             ui.onNodeWithTag("report_all_expenses").performScrollToNode(hasText("Покупка 11, \"пример\""))
-            ui.onNodeWithText("Покупка 11, \"пример\"").assertIsDisplayed()
-            save("family-expanded-120.png")
+            ui.onAllNodesWithText("Покупка 11, \"пример\"").onFirst().assertIsDisplayed()
+            save("family-expanded-120.png", dialog = true)
+            ui.onNodeWithTag("report_list_back").performClick()
         } finally { app.container.database.clearAllTables() }
     }
 }
